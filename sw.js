@@ -3,7 +3,7 @@
    - 새 버전이 바로 보이도록 html/js는 먼저 인터넷에서 받고, 안 되면 저장된 것을 써요.
    - 그림·아이콘은 저장된 것을 먼저 써서 빨리 보여줘요.
    - Firebase 등 다른 주소의 요청은 건드리지 않아요. */
-const CACHE = "woorijip-fridge-v1";
+const CACHE = "woorijip-fridge-v2";
 const CORE = [
   "./",
   "./index.html",
