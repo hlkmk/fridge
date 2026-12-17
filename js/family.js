@@ -35,7 +35,17 @@ const viewParam = (params.get("view") || "").replace(/[^A-Za-z0-9]/g, "");
 
 /* ---------------- 홈 화면에 추가 (앱처럼 설치) ---------------- */
 let installPrompt = null;
-const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+const isStandalone = () =>
+  ["standalone", "fullscreen", "minimal-ui"].some((m) => window.matchMedia(`(display-mode: ${m})`).matches) ||
+  window.navigator.standalone === true;
+// 앱으로 열려 있으면 html에 표시를 달아 바로가기 버튼을 CSS로도 숨겨요.
+function markStandalone() { document.documentElement.classList.toggle("is-app", isStandalone()); }
+markStandalone();
+window.matchMedia("(display-mode: standalone)").addEventListener?.("change", () => { markStandalone(); refreshInstallButtons(); });
+// 서비스 워커: 화면 파일을 휴대폰에 저장해 두어 설치가 되고, 다시 열 때 빨라져요.
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
   installPrompt = event;

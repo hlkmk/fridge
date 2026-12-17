@@ -426,7 +426,10 @@
       .install-steps { margin: 0.6rem 0 0; padding-left: 1.2rem; list-style: decimal; display: grid; gap: 0.45rem; font-size: 0.9rem; line-height: 1.5; }
       .invite-code { font-family: ui-monospace, Menlo, monospace; font-size: 1.9rem; font-weight: 900; letter-spacing: 0.18em; text-align: center; padding: 0.9rem; border-radius: 16px; background: var(--bg-soft); color: var(--accent-deep); margin-top: 0.5rem; }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    </style>
+      /* 앱(홈 화면)으로 열면 바로가기 버튼 숨기기 */
+  html.is-app .install-btn{display:none !important}
+  @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui){ .install-btn{display:none !important} }
+</style>
   </head>
   <body>
     <div id="root"><p style="padding:4rem 1rem;text-align:center;font-size:0.875rem;color:#7d8079">냉장고 문 여는 중…</p></div>
