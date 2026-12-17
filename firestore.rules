@@ -63,7 +63,7 @@ service cloud.firestore {
       }
 
       match /{col}/{itemId} {
-        function itemCollection() { return col in ['ingredients', 'shopping']; }
+        function itemCollection() { return col in ['ingredients', 'shopping', 'wishes']; }
         function validItem() {
           return request.resource.data.name is string
             && request.resource.data.name.size() <= 60
