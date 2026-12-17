@@ -136,6 +136,11 @@
       @media (prefers-color-scheme: dark) { .tab.on { color: var(--on-accent); } }
       .tab .badge { border-radius: 999px; padding: 0 0.4rem; font-size: 0.68rem; font-weight: 900; line-height: 1.25rem; background: var(--bg-soft); color: var(--accent-deep); }
       .tab.on .badge { background: rgba(255,255,255,0.28); color: inherit; }
+      @media (max-width: 479px) {
+        .tabs { gap: 0.1rem; padding: 0.3rem; }
+        .tab { font-size: 0.74rem; padding: 0.55rem 0.1rem; gap: 0.15rem; }
+        .tab .badge { padding: 0 0.28rem; font-size: 0.62rem; line-height: 1.05rem; }
+      }
 
       .section { margin-top: 1.75rem; }
       .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.75rem; }
@@ -396,6 +401,10 @@
       .view-only [data-action="enter-tidy"], .view-only .move-btn, .view-only [data-action="clear-done"],
       .view-only [data-action="open-move-all"], .view-only [data-action="preset"], .view-only .backup-btns + .form-note { display: none !important; }
       .view-only .check { pointer-events: none; }
+      .view-only #wish-form, .view-only #wish-form + .form-note, .view-only [data-action="add-wish"],
+      .view-only [data-action="wish-to-shopping"], .view-only [data-action="clear-wish-done"] { display: none !important; }
+      .wish-plan { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; margin-top: 0.4rem; }
+      .wish-plan .text-btn { font-size: 0.75rem; }
       .fam-bar.view { border-style: dashed; }
       .invite-code { font-family: ui-monospace, Menlo, monospace; font-size: 1.9rem; font-weight: 900; letter-spacing: 0.18em; text-align: center; padding: 0.9rem; border-radius: 16px; background: var(--bg-soft); color: var(--accent-deep); margin-top: 0.5rem; }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -600,14 +609,14 @@
 
       /* ================= state (browser-local) ================= */
       var STORAGE_KEY = "bin-naengjanggo-v1";
-      var db = { ingredients: [], shopping: [] };
+      var db = { ingredients: [], shopping: [], wishes: [] };
       function loadDb() {
         try {
           var raw = window.localStorage.getItem(STORAGE_KEY);
           if (!raw) return;
           var parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.ingredients) && Array.isArray(parsed.shopping)) {
-            db = { ingredients: parsed.ingredients, shopping: parsed.shopping };
+            db = { ingredients: parsed.ingredients, shopping: parsed.shopping, wishes: Array.isArray(parsed.wishes) ? parsed.wishes : [] };
           }
         } catch (e) { /* storage unavailable: run in-memory */ }
       }
@@ -633,6 +642,30 @@
       function eatFirstItems() {
         return db.ingredients.filter(function (i) { var d = daysLeft(i.expiryDate); return d !== null && d <= 7; })
           .sort(function (a, b) { return daysLeft(a.expiryDate) - daysLeft(b.expiryDate); });
+      }
+      function wishesLeft() { return db.wishes.filter(function (w) { return !w.isDone; }); }
+      function findWish(id) { return db.wishes.filter(function (w) { return w.id === id; })[0] || null; }
+      // 먹고 싶은 메뉴가 메뉴 목록에 있으면, 냉장고에 있는 재료와 없는 재료를 나눠요
+      function wishPlan(name) {
+        var key = normalizeName(name);
+        var menu = MENU_CATALOG.filter(function (m) {
+          var t = normalizeName(m.title);
+          return t === key || t.indexOf(key) !== -1 || key.indexOf(t) !== -1;
+        })[0];
+        if (!menu) return null;
+        var available = db.ingredients.filter(function (i) {
+          var d = daysLeft(i.expiryDate);
+          return i.quantity > 0 && (d === null || d >= 0);
+        });
+        var have = [], missing = [];
+        menu.needs.forEach(function (need) {
+          var hit = available.some(function (item) {
+            var n = normalizeName(item.name);
+            return need[1].some(function (k) { return n.indexOf(normalizeName(k)) !== -1; });
+          });
+          (hit ? have : missing).push(need[0]);
+        });
+        return { title: menu.title, minutes: menu.minutes, have: have, missing: missing };
       }
       function shoppingLeft() { return db.shopping.filter(function (s) { return !s.isDone; }); }
       function shoppingDone() { return db.shopping.filter(function (s) { return s.isDone; }); }
@@ -759,7 +792,8 @@
           { id: "overview", label: "한눈에", ic: "grid", badge: 0 },
           { id: "ingredients", label: "재료", ic: "fridge", badge: db.ingredients.length },
           { id: "expiry", label: "유통기한", ic: "calendar", badge: expiredItems().length + urgentItems().length },
-          { id: "shopping", label: "장보기", ic: "basket", badge: shoppingLeft().length }
+          { id: "shopping", label: "장보기", ic: "basket", badge: shoppingLeft().length },
+          { id: "wishes", label: "먹고싶은", ic: "heart", badge: wishesLeft().length }
         ];
         var html = '<main class="wrap' + (ui.tidyMode ? " tidy" : "") + '">' +
           (typeof window.fridgeFamilyBar === "function" ? window.fridgeFamilyBar() : "") +
@@ -771,6 +805,7 @@
               '<div class="hero-btns">' +
                 '<button type="button" class="btn btn-accent" data-action="add-ingredient">' + icon("plus", 16) + " 재료 추가</button>" +
                 '<button type="button" class="btn btn-white" data-action="add-shopping">' + icon("basket", 16) + " 장보기 추가</button>" +
+                '<button type="button" class="btn btn-white" data-action="add-wish">' + icon("heart", 16) + " 먹고 싶은 메뉴 적기</button>" +
               "</div>" +
             "</div>" +
           "</section>" +
@@ -794,8 +829,9 @@
             : '<p class="footer-note">재료와 장보기 목록은 이 브라우저에만 저장돼요.<br/>다른 기기로 옮길 땐 위의 JSON 백업을 이용해 주세요.</p>') +
         "</main>";
         if (!ui.tidyMode) {
-          html += '<button type="button" class="fab" data-action="' + (ui.tab === "shopping" ? "add-shopping" : "add-ingredient") + '" aria-label="' + (ui.tab === "shopping" ? "장보기 항목 추가" : "재료 추가") + '">' +
-            icon("plus", 18) + (ui.tab === "shopping" ? "장보기 추가" : "재료 추가") + "</button>";
+          var fab = ui.tab === "shopping" ? ["add-shopping", "장보기 추가"] : ui.tab === "wishes" ? ["add-wish", "먹고 싶은 메뉴"] : ["add-ingredient", "재료 추가"];
+          html += '<button type="button" class="fab" data-action="' + fab[0] + '" aria-label="' + fab[1] + ' 적기">' +
+            icon("plus", 18) + fab[1] + "</button>";
         } else {
           html += renderTidyBar();
         }
@@ -805,6 +841,7 @@
         if (ui.tab === "ingredients") return renderIngredients();
         if (ui.tab === "expiry") return renderExpiry();
         if (ui.tab === "shopping") return renderShopping();
+        if (ui.tab === "wishes") return renderWishes();
         return renderOverview();
       }
       function sectionHead(title, hint, actionHtml) {
@@ -1136,6 +1173,50 @@
           '<button type="button" class="icon-btn" data-action="delete-shopping" data-id="' + item.id + '" aria-label="' + esc(item.name) + ' 삭제">' + icon("trash", 15) + "</button>" +
         "</li>";
       }
+      function wishRow(item) {
+        var done = item.isDone;
+        var plan = done ? null : wishPlan(item.name);
+        var html = '<li class="list-row wish-row">' +
+          '<button type="button" class="check' + (done ? " done" : "") + '" data-action="toggle-wish" data-id="' + item.id + '" aria-label="' + esc(item.name) + (done ? " 아직 안 먹은 것으로 표시" : " 먹었어요로 표시") + '" aria-pressed="' + done + '">' + icon("check", 15) + "</button>" +
+          '<span class="grow"><span style="display:block;font-size:0.95rem;font-weight:700" class="' + (done ? "strike" : "") + '">' + esc(item.name) + "</span>" +
+            '<span class="meta">' + (item.memo ? esc(item.memo) : "") +
+              (item.addedByName ? (item.memo ? " · " : "") + esc(item.addedByName) + "의 먹고 싶은 메뉴" : "") + "</span>";
+        if (plan) {
+          html += '<span class="wish-plan">' +
+            (plan.missing.length === 0
+              ? '<span class="tag" style="background:var(--mint-soft);color:var(--mint)">' + icon("check", 11) + " 지금 재료로 만들 수 있어요 · 약 " + plan.minutes + "분</span>"
+              : (plan.have.length ? plan.have.map(function (n) { return '<span class="tag" style="background:var(--mint-soft);color:var(--mint)">' + esc(n) + "</span>"; }).join("") : "") +
+                plan.missing.map(function (n) { return '<span class="tag" style="background:var(--amber-soft);color:var(--amber)">' + esc(n) + " 없음</span>"; }).join("") +
+                '<button type="button" class="text-btn" data-action="wish-to-shopping" data-id="' + item.id + '">' + icon("basket", 12) + " 없는 재료 장보기에 담기</button>") +
+            "</span>";
+        }
+        return html + "</span>" +
+          '<button type="button" class="icon-btn" data-action="delete-wish" data-id="' + item.id + '" aria-label="' + esc(item.name) + ' 지우기">' + icon("trash", 15) + "</button>" +
+        "</li>";
+      }
+      function renderWishes() {
+        var left = wishesLeft().slice().sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); });
+        var done = db.wishes.filter(function (w) { return w.isDone; });
+        var html = '<div class="anim-pop"><section class="section" style="margin-top:1.25rem">' +
+          sectionHead("먹고 싶은 메뉴", db.wishes.length ? "가족이 먹고 싶다고 적은 메뉴 " + left.length + "개" : "먹고 싶은 걸 적어두면 가족 모두가 볼 수 있어요") +
+          '<form class="quick-add" id="wish-form">' +
+            '<input type="text" id="wish-input" maxlength="40" placeholder="먹고 싶은 메뉴 (예: 김치찌개)" aria-label="먹고 싶은 메뉴" autocomplete="off" />' +
+            '<button type="submit" class="btn btn-accent">' + icon("heart", 16) + " 적기</button></form>" +
+          '<p class="form-note" style="margin-top:0.5rem">아는 메뉴면 냉장고에 있는 재료와 없는 재료를 알려드려요.</p>';
+        if (left.length) {
+          html += '<div class="group-title"><h3 class="font-display">먹고 싶어요</h3><span class="pill" style="background:var(--bg-soft);color:var(--accent-deep)">' + left.length + "개</span></div>" +
+            '<ul class="list-card">' + left.map(wishRow).join("") + "</ul>";
+        } else {
+          html += '<div class="empty-note" style="margin-top:1rem"><span class="ic" style="background:var(--bg-soft);color:var(--accent-deep)">' + icon("heart", 20) + "</span>" +
+            '<div><p class="t">' + (done.length ? "먹고 싶은 메뉴를 다 먹었어요" : "아직 적힌 메뉴가 없어요") + '</p><p class="s">오늘 먹고 싶은 걸 적어보세요.</p></div></div>';
+        }
+        if (done.length) {
+          html += '<div class="group-title"><h3 class="font-display">먹었어요</h3><span class="pill" style="background:var(--mint-soft);color:var(--mint)">' + done.length + "개</span>" +
+            '<span class="grow"></span><button type="button" class="text-btn" data-action="clear-wish-done">먹은 메뉴 비우기</button></div>' +
+            '<ul class="list-card">' + done.map(wishRow).join("") + "</ul>";
+        }
+        return html + "</section></div>";
+      }
       function renderShopping() {
         var left = shoppingLeft(), done = shoppingDone();
         var total = db.shopping.length;
@@ -1461,7 +1542,7 @@
         window.setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
       }
       function exportJson() {
-        var payload = { app: "bin-naengjanggo", version: 1, exportedAt: new Date().toISOString(), ingredients: db.ingredients, shopping: db.shopping };
+        var payload = { app: "bin-naengjanggo", version: 1, exportedAt: new Date().toISOString(), ingredients: db.ingredients, shopping: db.shopping, wishes: db.wishes };
         downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), "naengjanggo-backup-" + todayStr() + ".json");
         showToast("JSON 백업을 저장했어요");
       }
@@ -1483,6 +1564,16 @@
             createdAt: typeof i.createdAt === "string" ? i.createdAt : new Date().toISOString()
           };
         }
+        function cleanWish(w) {
+          if (!w || typeof w.name !== "string" || !w.name.trim()) return null;
+          return {
+            id: typeof w.id === "string" && w.id ? w.id : uid(),
+            name: w.name.trim().slice(0, 40),
+            memo: typeof w.memo === "string" ? w.memo.slice(0, 80) : "",
+            isDone: !!w.isDone,
+            createdAt: typeof w.createdAt === "string" ? w.createdAt : new Date().toISOString()
+          };
+        }
         function cleanShopping(s) {
           if (!s || typeof s.name !== "string" || !s.name.trim()) return null;
           return {
@@ -1499,7 +1590,8 @@
         }
         return {
           ingredients: parsed.ingredients.map(cleanIngredient).filter(Boolean),
-          shopping: parsed.shopping.map(cleanShopping).filter(Boolean)
+          shopping: parsed.shopping.map(cleanShopping).filter(Boolean),
+          wishes: (Array.isArray(parsed.wishes) ? parsed.wishes : []).map(cleanWish).filter(Boolean)
         };
       }
       function exportHtml() {
@@ -1526,6 +1618,27 @@
           ui.tab = el.getAttribute("data-tab");
           if (ui.tab !== "ingredients") { ui.tidyMode = false; ui.selected = {}; }
           render();
+        } else if (action === "add-wish") {
+          ui.tab = "wishes"; ui.tidyMode = false; render();
+          var wishInput = document.getElementById("wish-input");
+          if (wishInput) { wishInput.scrollIntoView({ block: "center" }); wishInput.focus(); }
+        } else if (action === "toggle-wish") {
+          var w = findWish(id); if (!w) return;
+          w.isDone = !w.isDone;
+          commit(w.isDone ? w.name + josa(w.name, "을", "를") + " 먹었어요로 옮겼어요" : null);
+        } else if (action === "delete-wish") {
+          var dw = findWish(id); if (!dw) return;
+          db.wishes = db.wishes.filter(function (x) { return x.id !== id; });
+          commit(dw.name + josa(dw.name, "을", "를") + " 지웠어요");
+        } else if (action === "clear-wish-done") {
+          var doneCount = db.wishes.filter(function (x) { return x.isDone; }).length;
+          db.wishes = db.wishes.filter(function (x) { return !x.isDone; });
+          commit("먹은 메뉴 " + doneCount + "개를 비웠어요");
+        } else if (action === "wish-to-shopping") {
+          var ww = findWish(id); if (!ww) return;
+          var plan = wishPlan(ww.name); if (!plan || !plan.missing.length) return;
+          var n = addShoppingNames(plan.missing);
+          commit(ww.name + "에 필요한 재료 " + n + "개를 장보기에 담았어요");
         } else if (action === "goto-expiry") { ui.tab = "expiry"; render(); }
         else if (action === "goto-shopping") { ui.tab = "shopping"; render(); }
         else if (action === "open-storage") {
@@ -1730,6 +1843,14 @@
             db.shopping.push(Object.assign({ id: uid(), isDone: false, createdAt: new Date().toISOString() }, sValues));
             closeSheet(); commit(sName + josa(sName, "을", "를") + " 장보기에 담았어요");
           }
+        } else if (form.id === "wish-form") {
+          event.preventDefault();
+          var wishName = document.getElementById("wish-input").value.trim().slice(0, 40);
+          if (!wishName) return;
+          db.wishes.push({ id: uid(), name: wishName, memo: "", isDone: false, createdAt: new Date().toISOString() });
+          ui.tab = "wishes";
+          commit(wishName + josa(wishName, "을", "를") + " 먹고 싶은 메뉴에 적었어요");
+          var again = document.getElementById("wish-input"); if (again) again.focus();
         } else if (form.id === "quick-shopping-form") {
           event.preventDefault();
           var input = document.getElementById("quick-shopping-input");
@@ -1794,8 +1915,8 @@
       }
       window.fridgeApp = {
         startLocal: function () { loadDb(); render(); },
-        setData: function (ingredients, shopping) { db = { ingredients: ingredients, shopping: shopping }; },
-        clearData: function () { db = { ingredients: [], shopping: [] }; ui.menus = null; ui.selected = {}; ui.tidyMode = false; },
+        setData: function (ingredients, shopping, wishes) { db = { ingredients: ingredients, shopping: shopping, wishes: wishes || [] }; },
+        clearData: function () { db = { ingredients: [], shopping: [], wishes: [] }; ui.menus = null; ui.selected = {}; ui.tidyMode = false; },
         render: renderKeepFocus,
         openSheet: openSheet, closeSheet: closeSheet, showToast: showToast, esc: esc, icon: icon
       };

@@ -4,7 +4,7 @@
 import { firebaseConfig } from "./firebase-config.js";
 
 const SDK = "https://www.gstatic.com/firebasejs/13.5.1/";
-const ITEM_COLLECTIONS = ["ingredients", "shopping"];
+const ITEM_COLLECTIONS = ["ingredients", "shopping", "wishes"];
 const META_KEYS = ["addedBy", "addedByName", "updatedBy", "updatedByName", "updatedAt"];
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 // 보기 전용일 때도 누를 수 있는 버튼 (화면 이동, 필터, 메뉴 추천, 백업 받기)
@@ -23,9 +23,9 @@ let me = null;          // { uid, name, photo }
 let household = null;   // { id, name, members, memberNames, publicView }
 let mode = "member";    // "member": 구성원(고치기 가능), "view": 보기 전용
 let unsubs = [];
-let lists = { ingredients: [], shopping: [] };
-let loaded = { ingredients: false, shopping: false };
-let remote = { ingredients: new Map(), shopping: new Map() }; // id -> { json, meta }
+let lists = { ingredients: [], shopping: [], wishes: [] };
+let loaded = { ingredients: false, shopping: false, wishes: false };
+let remote = { ingredients: new Map(), shopping: new Map(), wishes: new Map() }; // id -> { json, meta }
 let gateError = "";
 let busy = false;
 
@@ -251,9 +251,9 @@ function enterHousehold(hid, nextMode) {
     history.replaceState(null, "", location.pathname);
   }
   household = null;
-  lists = { ingredients: [], shopping: [] };
-  loaded = { ingredients: false, shopping: false };
-  remote = { ingredients: new Map(), shopping: new Map() };
+  lists = { ingredients: [], shopping: [], wishes: [] };
+  loaded = { ingredients: false, shopping: false, wishes: false };
+  remote = { ingredients: new Map(), shopping: new Map(), wishes: new Map() };
   showGate(`<div class="card"><p class="s" style="text-align:center">냉장고 문 여는 중…</p></div>`);
 
   const onLost = (err) => {
@@ -282,7 +282,12 @@ function enterHousehold(hid, nextMode) {
       remote[col] = map;
       loaded[col] = true;
       paint();
-    }, onLost));
+    }, (err) => {
+      // 목록 하나를 못 읽어도 앱 전체를 막지 않아요 (예: 보안 규칙을 아직 안 바꿨을 때)
+      console.error(col, err);
+      loaded[col] = true;
+      paint();
+    }));
   });
 }
 
@@ -297,18 +302,18 @@ function showViewBlocked() {
 
 function viewOnlySync() {
   // 보기 전용: 바뀐 내용을 되돌리고 안내만 해요
-  app.setData(lists.ingredients.map((i) => ({ ...i })), lists.shopping.map((i) => ({ ...i })));
+  app.setData(...ITEM_COLLECTIONS.map((c) => lists[c].map((i) => ({ ...i }))));
   app.showToast(me ? "고치려면 초대 코드로 우리집에 들어와 주세요" : "고치려면 로그인해 주세요");
 }
 
 function paint() {
-  if (!household || !loaded.ingredients || !loaded.shopping) return;
+  if (!household || ITEM_COLLECTIONS.some((c) => !loaded[c])) return;
   const first = typeof window.__fridgeSync !== "function";
   window.__fridgeSync = mode === "view" ? viewOnlySync : syncToCloud;
   document.body.classList.toggle("view-only", mode === "view");
   window.fridgeFamilyBar = familyBar;
-  app.setData(mode === "view" ? lists.ingredients.map((i) => ({ ...i })) : lists.ingredients,
-    mode === "view" ? lists.shopping.map((i) => ({ ...i })) : lists.shopping);
+  const copy = (col) => (mode === "view" ? lists[col].map((i) => ({ ...i })) : lists[col]);
+  app.setData(copy("ingredients"), copy("shopping"), copy("wishes"));
   if (first) rootEl().innerHTML = "";
   app.render();
 }
