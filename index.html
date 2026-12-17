@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="img/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="img/icons/apple-touch-icon.png" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <meta name="theme-color" content="#f45b8c" />
+    <meta name="theme-color" content="#3fa58a" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="우리집냉장고" />
@@ -19,25 +19,25 @@
     <style>
       :root {
         color-scheme: light dark;
-        --bg: #fff5f7; --bg-soft: #ffeef3; --surface: #ffffff; --surface-soft: #fff8fa;
-        --text: #472b35; --dim: #9a7280; --border: #f6d7e0;
-        --accent: #f45b8c; --accent-deep: #d93a72; --on-accent: #ffffff;
+        --bg: #fbf8f3; --bg-soft: #eef7f2; --surface: #ffffff; --surface-soft: #f7fbf8;
+        --text: #3b3a36; --dim: #7d8079; --border: #e3ebe4;
+        --accent: #3fa58a; --accent-deep: #2c8a71; --on-accent: #ffffff;
         --mint: #2fae8f; --mint-soft: #e2f6f0; --amber: #e8890c; --amber-soft: #fff1dd;
         --red: #e23a4e; --red-soft: #ffe6ea; --sky: #3d8fd1; --sky-soft: #e4f2fc;
         --violet: #8b6fd8; --violet-soft: #efeaff;
-        --shadow: 0 14px 28px -22px rgba(71, 43, 53, 0.55);
+        --shadow: 0 14px 28px -22px rgba(59, 58, 54, 0.55);
         --input-bg: #ffffff;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #241419; --bg-soft: #2e1a21; --surface: #33202a; --surface-soft: #3b2632;
-          --text: #ffeef3; --dim: #c9a3b1; --border: #553544;
-          --accent: #ff7fa8; --accent-deep: #ff9dbc; --on-accent: #3d1222;
+          --bg: #161c1a; --bg-soft: #1d2522; --surface: #222b28; --surface-soft: #28332f;
+          --text: #eef7f2; --dim: #a3b8b0; --border: #36443f;
+          --accent: #5fc9a8; --accent-deep: #7fd8bb; --on-accent: #0f2a22;
           --mint: #4fd3b0; --mint-soft: #173b32; --amber: #ffb04d; --amber-soft: #45300f;
           --red: #ff8296; --red-soft: #4a1c26; --sky: #7cc0f2; --sky-soft: #1b3448;
           --violet: #bda6f5; --violet-soft: #332852;
           --shadow: 0 14px 28px -22px rgba(0, 0, 0, 0.8);
-          --input-bg: #2a1a22;
+          --input-bg: #1b2220;
         }
       }
       * { box-sizing: border-box; }
@@ -70,27 +70,27 @@
       /* hero */
       .hero {
         position: relative; overflow: hidden; border-radius: 28px; border: 1px solid var(--border);
-        background: linear-gradient(115deg, #ffe3ee 0%, #fff3f7 45%, #e6f6f0 100%);
-        box-shadow: 0 18px 40px -18px rgba(217, 58, 114, 0.45);
+        background: linear-gradient(115deg, #e6f4ee 0%, #fbf8f3 45%, #e6f6f0 100%);
+        box-shadow: 0 18px 40px -18px rgba(44, 138, 113, 0.45);
         min-height: 300px; display: flex; align-items: center;
       }
       @media (prefers-color-scheme: dark) {
-        .hero { background: linear-gradient(115deg, #4a2436 0%, #3b2632 50%, #1e3a34 100%); }
+        .hero { background: linear-gradient(115deg, #1f3a32 0%, #28332f 50%, #1e3a34 100%); }
       }
       .hero-text { position: relative; z-index: 2; padding: 1.4rem 1.25rem 2.6rem; max-width: 62%; }
       @media (min-width: 640px) { .hero-text { padding: 2rem 2rem 3rem; max-width: 52%; } }
       .hero-badge {
         display: inline-flex; align-items: center; gap: 0.35rem; border-radius: 999px;
-        background: rgba(255,255,255,0.78); color: #d93a72; font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.7rem;
+        background: rgba(255,255,255,0.78); color: #2c8a71; font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.7rem;
       }
-      @media (prefers-color-scheme: dark) { .hero-badge { background: rgba(0,0,0,0.3); color: #ff9dbc; } }
+      @media (prefers-color-scheme: dark) { .hero-badge { background: rgba(0,0,0,0.3); color: #7fd8bb; } }
       .hero h1 { font-size: 1.7rem; line-height: 1.18; margin-top: 0.7rem; color: var(--text); }
       @media (min-width: 640px) { .hero h1 { font-size: 2.3rem; } }
       .hero-line {
         margin-top: 0.65rem; display: inline-block; border-radius: 1rem; background: rgba(255,255,255,0.72);
-        color: #8a5a6b; font-size: 0.83rem; font-weight: 700; line-height: 1.45; padding: 0.4rem 0.75rem;
+        color: #4f6a60; font-size: 0.83rem; font-weight: 700; line-height: 1.45; padding: 0.4rem 0.75rem;
       }
-      @media (prefers-color-scheme: dark) { .hero-line { background: rgba(0,0,0,0.28); color: #e8c3d0; } }
+      @media (prefers-color-scheme: dark) { .hero-line { background: rgba(0,0,0,0.28); color: #cfe3da; } }
       .hero-btns { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
       .hero-art { position: absolute; right: -0.5rem; bottom: 0; height: 96%; max-width: 52%; z-index: 1; }
       @media (min-width: 640px) { .hero-art { right: 2.5rem; } }
@@ -100,14 +100,14 @@
         border-radius: 999px; font-weight: 700; font-size: 0.875rem; padding: 0.65rem 1.1rem; white-space: nowrap;
         transition: transform 0.12s ease;
       }
-      .btn-accent { background: var(--accent); color: #fff; box-shadow: 0 10px 20px -8px rgba(217,58,114,0.8); }
+      .btn-accent { background: var(--accent); color: #fff; box-shadow: 0 10px 20px -8px rgba(44, 138, 113,0.8); }
       @media (prefers-color-scheme: dark) { .btn-accent { color: var(--on-accent); } }
-      .btn-white { background: rgba(255,255,255,0.88); color: #d93a72; }
-      @media (prefers-color-scheme: dark) { .btn-white { background: rgba(0,0,0,0.3); color: #ff9dbc; } }
+      .btn-white { background: rgba(255,255,255,0.88); color: #2c8a71; }
+      @media (prefers-color-scheme: dark) { .btn-white { background: rgba(0,0,0,0.3); color: #7fd8bb; } }
       .btn-soft { background: var(--bg-soft); color: var(--accent-deep); }
       .btn-outline { background: var(--surface-soft); border: 1px solid var(--border); color: var(--text); }
-      .btn-dark { background: #472b35; color: #fff; }
-      @media (prefers-color-scheme: dark) { .btn-dark { background: #fff; color: #472b35; } }
+      .btn-dark { background: #3b3a36; color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn-dark { background: #fff; color: #3b3a36; } }
       .btn-red { background: var(--red); color: #fff; }
       .btn-sm { padding: 0.45rem 0.85rem; font-size: 0.78rem; font-weight: 900; }
 
@@ -116,7 +116,7 @@
       @media (min-width: 640px) { .stats { gap: 0.75rem; } }
       .stat {
         border-radius: 24px; border: 1px solid var(--border); background: var(--surface);
-        padding: 0.65rem; text-align: left; box-shadow: 0 12px 24px -16px rgba(71,43,53,0.4);
+        padding: 0.65rem; text-align: left; box-shadow: 0 12px 24px -16px rgba(59, 58, 54,0.4);
       }
       @media (min-width: 640px) { .stat { padding: 1rem; } }
       .stat .ic { display: flex; width: 2rem; height: 2rem; align-items: center; justify-content: center; border-radius: 12px; }
@@ -129,7 +129,7 @@
       .tabs {
         position: sticky; top: 0.5rem; z-index: 30; margin-top: 1rem;
         display: flex; gap: 0.25rem; border-radius: 999px; border: 1px solid var(--border);
-        background: var(--surface); padding: 0.4rem; box-shadow: 0 10px 24px -14px rgba(71,43,53,0.35);
+        background: var(--surface); padding: 0.4rem; box-shadow: 0 10px 24px -14px rgba(59, 58, 54,0.35);
       }
       .tab {
         flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 0.35rem;
@@ -138,7 +138,7 @@
       @media (min-width: 640px) { .tab { font-size: 0.9rem; } }
       .tab .tic { display: none; }
       @media (min-width: 430px) { .tab .tic { display: inline-flex; } }
-      .tab.on { background: var(--accent); color: #fff; box-shadow: 0 8px 16px -8px rgba(217,58,114,0.9); }
+      .tab.on { background: var(--accent); color: #fff; box-shadow: 0 8px 16px -8px rgba(44, 138, 113,0.9); }
       @media (prefers-color-scheme: dark) { .tab.on { color: var(--on-accent); } }
       .tab .badge { border-radius: 999px; padding: 0 0.4rem; font-size: 0.68rem; font-weight: 900; line-height: 1.25rem; background: var(--bg-soft); color: var(--accent-deep); }
       .tab.on .badge { background: rgba(255,255,255,0.28); color: inherit; }
@@ -195,7 +195,7 @@
       .row-card {
         display: flex; width: 100%; align-items: center; gap: 0.75rem; border-radius: 24px;
         border: 1px solid var(--border); background: var(--surface); padding: 0.9rem; text-align: left;
-        box-shadow: 0 10px 20px -16px rgba(71,43,53,0.45);
+        box-shadow: 0 10px 20px -16px rgba(59, 58, 54,0.45);
       }
       .stack { display: grid; gap: 0.5rem; }
       .grow { flex: 1; min-width: 0; }
@@ -257,7 +257,7 @@
       /* ingredient card */
       .ing-grid { display: grid; gap: 0.65rem; }
       @media (min-width: 760px) { .ing-grid { grid-template-columns: repeat(2, 1fr); } }
-      .ing-card { border-radius: 24px; border: 1px solid var(--border); background: var(--surface); padding: 0.95rem; box-shadow: 0 10px 20px -16px rgba(71,43,53,0.45); }
+      .ing-card { border-radius: 24px; border: 1px solid var(--border); background: var(--surface); padding: 0.95rem; box-shadow: 0 10px 20px -16px rgba(59, 58, 54,0.45); }
       .ing-card.is-empty { opacity: 0.72; }
       .ing-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
       .ing-top { display: flex; align-items: flex-start; gap: 0.75rem; }
@@ -280,7 +280,7 @@
       .fab {
         position: fixed; right: 1rem; z-index: 40; display: flex; align-items: center; gap: 0.4rem;
         border-radius: 999px; background: var(--accent); color: #fff; padding: 0.9rem 1.3rem;
-        font-size: 0.875rem; font-weight: 700; box-shadow: 0 16px 30px -10px rgba(217,58,114,0.85);
+        font-size: 0.875rem; font-weight: 700; box-shadow: 0 16px 30px -10px rgba(44, 138, 113,0.85);
         bottom: calc(1.25rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
       }
       @media (prefers-color-scheme: dark) { .fab { color: var(--on-accent); } }
@@ -288,19 +288,19 @@
       .tidy-bar {
         position: fixed; left: 50%; transform: translateX(-50%); z-index: 40; width: min(42rem, calc(100vw - 1.5rem));
         border-radius: 26px; border: 1px solid var(--border); background: var(--surface);
-        box-shadow: 0 20px 40px -18px rgba(71,43,53,0.55); padding: 0.9rem 1rem;
+        box-shadow: 0 20px 40px -18px rgba(59, 58, 54,0.55); padding: 0.9rem 1rem;
         bottom: calc(1rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
       }
       .tidy-bar .row1 { display: flex; align-items: center; gap: 0.6rem; }
       .tidy-bar .row2 { margin-top: 0.65rem; display: flex; flex-wrap: wrap; gap: 0.45rem; }
       .toast {
         position: fixed; left: 50%; z-index: 80; width: max-content; max-width: 92vw; text-align: center;
-        border-radius: 999px; background: #472b35; color: #fff; padding: 0.8rem 1.3rem;
+        border-radius: 999px; background: #3b3a36; color: #fff; padding: 0.8rem 1.3rem;
         font-size: 0.875rem; font-weight: 700; box-shadow: 0 18px 36px -14px rgba(0,0,0,0.5);
         bottom: calc(6rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
         animation: toastin 0.25s ease both;
       }
-      @media (prefers-color-scheme: dark) { .toast { background: #fff; color: #472b35; } }
+      @media (prefers-color-scheme: dark) { .toast { background: #fff; color: #3b3a36; } }
 
       /* sheets / forms */
       .overlay {
@@ -373,7 +373,7 @@
         -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18%); mask-image: linear-gradient(to right, transparent 0, #000 18%);
       }
       @media (min-width: 640px) { .hero { min-height: 340px; } }
-      .hero h1 { color: #472b35; }
+      .hero h1 { color: #3b3a36; }
       @media (max-width: 639px) {
         .hero { flex-direction: column; align-items: stretch; min-height: 0; }
         .hero .hero-art { position: relative; inset: auto; width: 100%; max-width: none; height: 220px; object-position: 72% center; -webkit-mask-image: none; mask-image: none; }
@@ -419,7 +419,7 @@
     </style>
   </head>
   <body>
-    <div id="root"><p style="padding:4rem 1rem;text-align:center;font-size:0.875rem;color:#9a7280">냉장고 문 여는 중…</p></div>
+    <div id="root"><p style="padding:4rem 1rem;text-align:center;font-size:0.875rem;color:#7d8079">냉장고 문 여는 중…</p></div>
     <div id="sheet-root"></div>
     <div id="toast-root" aria-live="polite"></div>
     <input type="file" id="import-file" accept="application/json,.json" class="sr-only" aria-label="JSON 백업 파일 고르기" />
@@ -1605,7 +1605,7 @@
       function exportHtml() {
         var clone = document.documentElement.cloneNode(true);
         var root = clone.querySelector("#root");
-        if (root) root.innerHTML = '<p style="padding:4rem 1rem;text-align:center;font-size:0.875rem;color:#9a7280">냉장고 문 여는 중…</p>';
+        if (root) root.innerHTML = '<p style="padding:4rem 1rem;text-align:center;font-size:0.875rem;color:#7d8079">냉장고 문 여는 중…</p>';
         var sheet = clone.querySelector("#sheet-root"); if (sheet) sheet.innerHTML = "";
         var toast = clone.querySelector("#toast-root"); if (toast) toast.innerHTML = "";
         var html = "<!doctype html>\n" + clone.outerHTML;
