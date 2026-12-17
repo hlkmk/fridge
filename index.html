@@ -1,0 +1,1759 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="재료·유통기한·장보기를 한곳에서 챙기는 우리집 냉장고 정리 노트" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect x='22' y='6' width='56' height='88' rx='12' fill='%23f45b8c'/%3E%3Crect x='22' y='36' width='56' height='5' fill='%23fff'/%3E%3Crect x='32' y='16' width='6' height='12' rx='3' fill='%23fff'/%3E%3Crect x='32' y='48' width='6' height='16' rx='3' fill='%23fff'/%3E%3C/svg%3E" />
+    <title>우리집 냉장고</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #fff5f7; --bg-soft: #ffeef3; --surface: #ffffff; --surface-soft: #fff8fa;
+        --text: #472b35; --dim: #9a7280; --border: #f6d7e0;
+        --accent: #f45b8c; --accent-deep: #d93a72; --on-accent: #ffffff;
+        --mint: #2fae8f; --mint-soft: #e2f6f0; --amber: #e8890c; --amber-soft: #fff1dd;
+        --red: #e23a4e; --red-soft: #ffe6ea; --sky: #3d8fd1; --sky-soft: #e4f2fc;
+        --violet: #8b6fd8; --violet-soft: #efeaff;
+        --shadow: 0 14px 28px -22px rgba(71, 43, 53, 0.55);
+        --input-bg: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #241419; --bg-soft: #2e1a21; --surface: #33202a; --surface-soft: #3b2632;
+          --text: #ffeef3; --dim: #c9a3b1; --border: #553544;
+          --accent: #ff7fa8; --accent-deep: #ff9dbc; --on-accent: #3d1222;
+          --mint: #4fd3b0; --mint-soft: #173b32; --amber: #ffb04d; --amber-soft: #45300f;
+          --red: #ff8296; --red-soft: #4a1c26; --sky: #7cc0f2; --sky-soft: #1b3448;
+          --violet: #bda6f5; --violet-soft: #332852;
+          --shadow: 0 14px 28px -22px rgba(0, 0, 0, 0.8);
+          --input-bg: #2a1a22;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0; background: var(--bg); color: var(--text);
+        font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, select, input, textarea { font-family: inherit; color: inherit; }
+      button { cursor: pointer; border: none; background: none; padding: 0; }
+      button:active { transform: scale(0.97); }
+      button:disabled { opacity: 0.45; cursor: default; }
+      button, select, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      h1, h2, h3, p, ul { margin: 0; }
+      ul { list-style: none; padding: 0; }
+      .font-display { font-family: "Jua", "Noto Sans KR", sans-serif; font-weight: 400; letter-spacing: 0.01em; }
+      .wrap { max-width: 64rem; margin: 0 auto; padding: 0.75rem 1rem 8rem; }
+      @media (min-width: 640px) { .wrap { padding-left: 1.5rem; padding-right: 1.5rem; } }
+      .wrap.tidy { padding-bottom: 13rem; }
+
+      @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+      @keyframes floaty { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
+      @keyframes sheetup { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+      @keyframes toastin { from { opacity: 0; transform: translate(-50%, 12px) scale(0.96); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+      .anim-pop { animation: pop 0.35s ease both; }
+      .anim-float { animation: floaty 3.2s ease-in-out infinite; }
+      @media (prefers-reduced-motion: reduce) { .anim-pop, .anim-float { animation: none; } }
+
+      /* hero */
+      .hero {
+        position: relative; overflow: hidden; border-radius: 28px; border: 1px solid var(--border);
+        background: linear-gradient(115deg, #ffe3ee 0%, #fff3f7 45%, #e6f6f0 100%);
+        box-shadow: 0 18px 40px -18px rgba(217, 58, 114, 0.45);
+        min-height: 300px; display: flex; align-items: center;
+      }
+      @media (prefers-color-scheme: dark) {
+        .hero { background: linear-gradient(115deg, #4a2436 0%, #3b2632 50%, #1e3a34 100%); }
+      }
+      .hero-text { position: relative; z-index: 2; padding: 1.4rem 1.25rem 2.6rem; max-width: 62%; }
+      @media (min-width: 640px) { .hero-text { padding: 2rem 2rem 3rem; max-width: 52%; } }
+      .hero-badge {
+        display: inline-flex; align-items: center; gap: 0.35rem; border-radius: 999px;
+        background: rgba(255,255,255,0.78); color: #d93a72; font-size: 0.75rem; font-weight: 700; padding: 0.3rem 0.7rem;
+      }
+      @media (prefers-color-scheme: dark) { .hero-badge { background: rgba(0,0,0,0.3); color: #ff9dbc; } }
+      .hero h1 { font-size: 1.7rem; line-height: 1.18; margin-top: 0.7rem; color: var(--text); }
+      @media (min-width: 640px) { .hero h1 { font-size: 2.3rem; } }
+      .hero-line {
+        margin-top: 0.65rem; display: inline-block; border-radius: 1rem; background: rgba(255,255,255,0.72);
+        color: #8a5a6b; font-size: 0.83rem; font-weight: 700; line-height: 1.45; padding: 0.4rem 0.75rem;
+      }
+      @media (prefers-color-scheme: dark) { .hero-line { background: rgba(0,0,0,0.28); color: #e8c3d0; } }
+      .hero-btns { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .hero-art { position: absolute; right: -0.5rem; bottom: 0; height: 96%; max-width: 52%; z-index: 1; }
+      @media (min-width: 640px) { .hero-art { right: 2.5rem; } }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+        border-radius: 999px; font-weight: 700; font-size: 0.875rem; padding: 0.65rem 1.1rem; white-space: nowrap;
+        transition: transform 0.12s ease;
+      }
+      .btn-accent { background: var(--accent); color: #fff; box-shadow: 0 10px 20px -8px rgba(217,58,114,0.8); }
+      @media (prefers-color-scheme: dark) { .btn-accent { color: var(--on-accent); } }
+      .btn-white { background: rgba(255,255,255,0.88); color: #d93a72; }
+      @media (prefers-color-scheme: dark) { .btn-white { background: rgba(0,0,0,0.3); color: #ff9dbc; } }
+      .btn-soft { background: var(--bg-soft); color: var(--accent-deep); }
+      .btn-outline { background: var(--surface-soft); border: 1px solid var(--border); color: var(--text); }
+      .btn-dark { background: #472b35; color: #fff; }
+      @media (prefers-color-scheme: dark) { .btn-dark { background: #fff; color: #472b35; } }
+      .btn-red { background: var(--red); color: #fff; }
+      .btn-sm { padding: 0.45rem 0.85rem; font-size: 0.78rem; font-weight: 900; }
+
+      /* stat cards */
+      .stats { position: relative; z-index: 3; margin: -1.7rem 0.25rem 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+      @media (min-width: 640px) { .stats { gap: 0.75rem; } }
+      .stat {
+        border-radius: 24px; border: 1px solid var(--border); background: var(--surface);
+        padding: 0.65rem; text-align: left; box-shadow: 0 12px 24px -16px rgba(71,43,53,0.4);
+      }
+      @media (min-width: 640px) { .stat { padding: 1rem; } }
+      .stat .ic { display: flex; width: 2rem; height: 2rem; align-items: center; justify-content: center; border-radius: 12px; }
+      .stat .val { display: block; margin-top: 0.5rem; font-size: 1.45rem; line-height: 1; }
+      .stat .val small { font-size: 0.85rem; color: var(--dim); margin-left: 0.1rem; }
+      .stat .lab { display: block; margin-top: 0.25rem; font-size: 0.68rem; font-weight: 700; color: var(--dim); white-space: nowrap; }
+      @media (min-width: 640px) { .stat .lab { font-size: 0.75rem; } }
+
+      /* tabs */
+      .tabs {
+        position: sticky; top: 0.5rem; z-index: 30; margin-top: 1rem;
+        display: flex; gap: 0.25rem; border-radius: 999px; border: 1px solid var(--border);
+        background: var(--surface); padding: 0.4rem; box-shadow: 0 10px 24px -14px rgba(71,43,53,0.35);
+      }
+      .tab {
+        flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 0.35rem;
+        border-radius: 999px; padding: 0.6rem 0.25rem; font-size: 0.82rem; font-weight: 700; color: var(--dim); white-space: nowrap;
+      }
+      @media (min-width: 640px) { .tab { font-size: 0.9rem; } }
+      .tab .tic { display: none; }
+      @media (min-width: 430px) { .tab .tic { display: inline-flex; } }
+      .tab.on { background: var(--accent); color: #fff; box-shadow: 0 8px 16px -8px rgba(217,58,114,0.9); }
+      @media (prefers-color-scheme: dark) { .tab.on { color: var(--on-accent); } }
+      .tab .badge { border-radius: 999px; padding: 0 0.4rem; font-size: 0.68rem; font-weight: 900; line-height: 1.25rem; background: var(--bg-soft); color: var(--accent-deep); }
+      .tab.on .badge { background: rgba(255,255,255,0.28); color: inherit; }
+
+      .section { margin-top: 1.75rem; }
+      .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.75rem; }
+      .sec-head h2 { font-size: 1.25rem; line-height: 1.2; }
+      .sec-head .hint { margin-top: 0.15rem; font-size: 0.75rem; font-weight: 500; color: var(--dim); }
+      .text-btn {
+        display: inline-flex; flex-shrink: 0; align-items: center; gap: 0.1rem; border-radius: 999px;
+        background: var(--bg-soft); padding: 0.45rem 0.75rem; font-size: 0.75rem; font-weight: 700; color: var(--accent-deep);
+      }
+      .card { border-radius: 28px; border: 1px solid var(--border); background: var(--surface); padding: 1.25rem; box-shadow: var(--shadow); }
+      .card-dash { border-style: dashed; box-shadow: none; }
+      .empty-note {
+        display: flex; align-items: center; gap: 0.75rem; border-radius: 24px;
+        border: 1px solid var(--border); background: var(--surface); padding: 1rem;
+      }
+      .empty-note .ic { display: flex; width: 2.75rem; height: 2.75rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 16px; }
+      .empty-note .t { font-size: 0.875rem; font-weight: 700; }
+      .empty-note .s { font-size: 0.75rem; color: var(--dim); margin-top: 0.1rem; line-height: 1.45; }
+
+      .stamp {
+        display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center;
+        border-radius: 16px; font-family: "Jua", sans-serif;
+      }
+      .pill { display: inline-flex; flex-shrink: 0; align-items: center; gap: 0.25rem; border-radius: 999px; padding: 0.28rem 0.65rem; font-size: 0.75rem; font-weight: 700; }
+      .chip { display: inline-flex; align-items: center; gap: 0.25rem; border-radius: 999px; padding: 0.15rem 0.55rem; font-size: 0.72rem; font-weight: 700; }
+
+      /* score + tasks */
+      .score-row { display: flex; align-items: center; gap: 1rem; }
+      .score-ring { position: relative; width: 84px; height: 84px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+      .score-ring svg { transform: rotate(-90deg); }
+      .score-num { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .score-num .n { font-size: 1.65rem; line-height: 1; }
+      .score-num .l { margin-top: 0.15rem; font-size: 0.62rem; font-weight: 900; color: var(--dim); }
+      .task-list { margin-top: 1rem; display: grid; gap: 0.5rem; }
+      .task { display: flex; align-items: center; gap: 0.75rem; border-radius: 20px; background: var(--surface-soft); padding: 0.65rem 0.9rem; }
+      .task .ic { display: flex; width: 2rem; height: 2rem; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 999px; }
+      .task .lab { flex: 1; min-width: 0; font-size: 0.875rem; font-weight: 700; line-height: 1.35; }
+
+      .preset-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .preset {
+        display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 999px;
+        border: 1px solid var(--border); background: var(--surface-soft);
+        padding: 0.45rem 0.9rem 0.45rem 0.5rem; font-size: 0.875rem; font-weight: 700;
+      }
+
+      .row-card {
+        display: flex; width: 100%; align-items: center; gap: 0.75rem; border-radius: 24px;
+        border: 1px solid var(--border); background: var(--surface); padding: 0.9rem; text-align: left;
+        box-shadow: 0 10px 20px -16px rgba(71,43,53,0.45);
+      }
+      .stack { display: grid; gap: 0.5rem; }
+      .grow { flex: 1; min-width: 0; }
+      .name { font-size: 1rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .meta { margin-top: 0.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; font-size: 0.75rem; color: var(--dim); }
+
+      /* menus */
+      .menu-grid { display: grid; gap: 0.75rem; }
+      @media (min-width: 640px) { .menu-grid { grid-template-columns: repeat(3, 1fr); } }
+      .menu-card { display: flex; flex-direction: column; border-radius: 26px; border: 1px solid var(--border); background: var(--surface); padding: 1rem; box-shadow: var(--shadow); }
+      .menu-card h3 { font-size: 1.12rem; line-height: 1.25; }
+      .menu-reason { margin-top: 0.4rem; font-size: 0.82rem; font-weight: 500; line-height: 1.5; color: var(--dim); }
+      .menu-lab { margin-top: 0.8rem; font-size: 0.68rem; font-weight: 900; color: var(--dim); }
+      .tag-row { margin-top: 0.4rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+      .tag { border-radius: 999px; padding: 0.28rem 0.65rem; font-size: 0.75rem; font-weight: 700; }
+
+      /* storage grid */
+      .storage-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.65rem; }
+      @media (min-width: 640px) { .storage-grid { grid-template-columns: repeat(4, 1fr); } }
+      .storage-card { border-radius: 24px; border: 1px solid var(--border); background: var(--surface); padding: 1rem; text-align: left; }
+      .storage-card .ic { display: flex; width: 2.5rem; height: 2.5rem; align-items: center; justify-content: center; border-radius: 16px; }
+      .storage-card .t { display: block; margin-top: 0.65rem; font-size: 1.12rem; line-height: 1; }
+      .storage-card .s { display: block; margin-top: 0.3rem; font-size: 0.75rem; font-weight: 500; color: var(--dim); }
+      .bar { margin-top: 0.65rem; display: block; height: 0.5rem; overflow: hidden; border-radius: 999px; background: var(--bg-soft); }
+      .bar i { display: block; height: 100%; border-radius: 999px; transition: width 0.5s ease; }
+
+      /* shopping preview / list */
+      .list-card { border-radius: 24px; border: 1px solid var(--border); background: var(--surface); padding: 0.25rem 1rem; }
+      .list-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 0.75rem; padding: 0.8rem 0; border-bottom: 1px solid var(--border); }
+      .list-row .grow { flex-basis: 7rem; }
+      .move-btn { flex: 1 1 100%; order: 6; }
+      .list-row:last-child { border-bottom: none; }
+      .check {
+        display: flex; width: 1.9rem; height: 1.9rem; flex-shrink: 0; align-items: center; justify-content: center;
+        border-radius: 999px; border: 2px solid var(--border); color: transparent; background: var(--surface);
+      }
+      .check.done { background: var(--mint); border-color: var(--mint); color: #fff; }
+      .strike { text-decoration: line-through; color: var(--dim); }
+      .important { margin-left: 0.35rem; font-size: 0.72rem; font-weight: 900; color: var(--red); }
+
+      /* ingredients toolbar */
+      .toolbar { display: grid; gap: 0.6rem; }
+      .search-box {
+        display: flex; align-items: center; gap: 0.5rem; border-radius: 999px;
+        border: 1px solid var(--border); background: var(--surface); padding: 0 1rem; color: var(--dim);
+      }
+      .search-box input { flex: 1; min-width: 0; border: none; background: none; outline: none; font-size: 0.95rem; padding: 0.7rem 0; color: var(--text); }
+      .filter-row { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+      .fchip {
+        border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+        padding: 0.45rem 0.85rem; font-size: 0.8rem; font-weight: 700; color: var(--dim); min-height: 2.25rem;
+      }
+      .fchip.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+      .sort-select {
+        margin-left: auto; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+        padding: 0.45rem 0.8rem; font-size: 0.8rem; font-weight: 700; color: var(--text);
+      }
+
+      /* ingredient card */
+      .ing-grid { display: grid; gap: 0.65rem; }
+      @media (min-width: 760px) { .ing-grid { grid-template-columns: repeat(2, 1fr); } }
+      .ing-card { border-radius: 24px; border: 1px solid var(--border); background: var(--surface); padding: 0.95rem; box-shadow: 0 10px 20px -16px rgba(71,43,53,0.45); }
+      .ing-card.is-empty { opacity: 0.72; }
+      .ing-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+      .ing-top { display: flex; align-items: flex-start; gap: 0.75rem; }
+      .qty-ctl { display: inline-flex; align-items: center; gap: 0.15rem; border-radius: 999px; background: var(--surface-soft); border: 1px solid var(--border); padding: 0.15rem; }
+      .qty-ctl button { width: 2rem; height: 2rem; min-height: 2rem; display: flex; align-items: center; justify-content: center; border-radius: 999px; color: var(--accent-deep); }
+      .qty-ctl .q { min-width: 3.2rem; text-align: center; font-size: 0.85rem; font-weight: 900; }
+      .ing-actions { margin-top: 0.8rem; display: flex; gap: 0.45rem; }
+      .ing-actions .btn { flex: 1; padding: 0.55rem 0.5rem; font-size: 0.8rem; }
+      .icon-btn {
+        display: inline-flex; width: 2.4rem; height: 2.4rem; flex-shrink: 0; align-items: center; justify-content: center;
+        border-radius: 999px; background: var(--surface-soft); border: 1px solid var(--border); color: var(--dim);
+      }
+      .sel-circle {
+        display: flex; width: 1.9rem; height: 1.9rem; flex-shrink: 0; align-items: center; justify-content: center;
+        border-radius: 999px; border: 2px solid var(--border); color: transparent; margin-top: 0.4rem;
+      }
+      .sel-circle.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+      /* tidy bar + fab + toast */
+      .fab {
+        position: fixed; right: 1rem; z-index: 40; display: flex; align-items: center; gap: 0.4rem;
+        border-radius: 999px; background: var(--accent); color: #fff; padding: 0.9rem 1.3rem;
+        font-size: 0.875rem; font-weight: 700; box-shadow: 0 16px 30px -10px rgba(217,58,114,0.85);
+        bottom: calc(1.25rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      @media (prefers-color-scheme: dark) { .fab { color: var(--on-accent); } }
+      @media (min-width: 640px) { .fab { right: 1.5rem; } }
+      .tidy-bar {
+        position: fixed; left: 50%; transform: translateX(-50%); z-index: 40; width: min(42rem, calc(100vw - 1.5rem));
+        border-radius: 26px; border: 1px solid var(--border); background: var(--surface);
+        box-shadow: 0 20px 40px -18px rgba(71,43,53,0.55); padding: 0.9rem 1rem;
+        bottom: calc(1rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .tidy-bar .row1 { display: flex; align-items: center; gap: 0.6rem; }
+      .tidy-bar .row2 { margin-top: 0.65rem; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+      .toast {
+        position: fixed; left: 50%; z-index: 80; width: max-content; max-width: 92vw; text-align: center;
+        border-radius: 999px; background: #472b35; color: #fff; padding: 0.8rem 1.3rem;
+        font-size: 0.875rem; font-weight: 700; box-shadow: 0 18px 36px -14px rgba(0,0,0,0.5);
+        bottom: calc(6rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        animation: toastin 0.25s ease both;
+      }
+      @media (prefers-color-scheme: dark) { .toast { background: #fff; color: #472b35; } }
+
+      /* sheets / forms */
+      .overlay {
+        position: fixed; inset: 0; z-index: 60; background: rgba(40, 16, 26, 0.45);
+        display: flex; align-items: flex-end; justify-content: center;
+      }
+      @media (min-width: 640px) { .overlay { align-items: center; padding: 1.5rem; } }
+      .sheet {
+        width: 100%; max-width: 34rem; max-height: 92dvh; overflow-y: auto;
+        background: var(--surface); border-radius: 28px 28px 0 0; padding: 1.25rem 1.25rem calc(1.25rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        animation: sheetup 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      @media (min-width: 640px) { .sheet { border-radius: 28px; padding-bottom: 1.25rem; } }
+      .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+      .sheet-head h2 { font-size: 1.3rem; }
+      .field { display: block; margin-bottom: 0.9rem; }
+      .field .flab { display: block; font-size: 0.78rem; font-weight: 900; color: var(--dim); margin-bottom: 0.4rem; }
+      .field input[type="text"], .field input[type="number"], .field input[type="date"], .field select, .field textarea {
+        width: 100%; border-radius: 16px; border: 1px solid var(--border); background: var(--input-bg);
+        padding: 0.75rem 0.9rem; font-size: 0.95rem; outline: none;
+      }
+      .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--bg-soft); }
+      .field textarea { min-height: 9rem; resize: vertical; line-height: 1.6; }
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+      .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; }
+      @media (max-width: 430px) { .grid3 { grid-template-columns: 1fr 1fr; } }
+      .pick-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+      .pick {
+        border-radius: 999px; border: 1px solid var(--border); background: var(--surface-soft);
+        padding: 0.5rem 0.9rem; font-size: 0.83rem; font-weight: 700; color: var(--dim); min-height: 2.4rem;
+      }
+      .pick.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) { .pick.on { color: var(--on-accent); } }
+      .sheet-foot { display: flex; gap: 0.6rem; margin-top: 1.1rem; }
+      .sheet-foot .btn { flex: 1; padding: 0.85rem 0.5rem; }
+      .form-note { font-size: 0.8rem; line-height: 1.55; color: var(--dim); }
+      .preview-list { display: grid; gap: 0.45rem; margin-top: 0.6rem; max-height: 15rem; overflow-y: auto; }
+      .preview-row {
+        display: flex; align-items: center; gap: 0.6rem; border-radius: 16px;
+        background: var(--surface-soft); border: 1px solid var(--border); padding: 0.55rem 0.8rem; font-size: 0.85rem;
+      }
+
+      /* expiry groups */
+      .group-title { display: flex; align-items: center; gap: 0.5rem; margin: 1.4rem 0 0.65rem; }
+      .group-title h3 { font-size: 1.05rem; }
+      .quick-days { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.65rem; }
+      .quick-days button {
+        border-radius: 999px; background: var(--sky-soft); color: var(--sky);
+        padding: 0.45rem 0.8rem; font-size: 0.78rem; font-weight: 900; min-height: 2.25rem;
+      }
+
+      /* shopping */
+      .progress-wrap { border-radius: 24px; border: 1px solid var(--border); background: var(--surface); padding: 1rem; margin-bottom: 1rem; }
+      .quick-add { display: flex; gap: 0.5rem; }
+      .quick-add input {
+        flex: 1; min-width: 0; border-radius: 999px; border: 1px solid var(--border);
+        background: var(--surface); padding: 0.75rem 1.1rem; font-size: 0.95rem; outline: none;
+      }
+      .quick-add input:focus { border-color: var(--accent); }
+
+      /* backup */
+      .backup-btns { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.9rem; }
+      .backup-btns .btn { flex: 1 1 10rem; }
+      .footer-note { margin-top: 2.25rem; text-align: center; font-size: 0.75rem; color: var(--dim); line-height: 1.6; }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root"><p style="padding:4rem 1rem;text-align:center;font-size:0.875rem;color:#9a7280">냉장고 문 여는 중…</p></div>
+    <div id="sheet-root"></div>
+    <div id="toast-root" aria-live="polite"></div>
+    <input type="file" id="import-file" accept="application/json,.json" class="sr-only" aria-label="JSON 백업 파일 고르기" />
+    <script>
+      "use strict";
+      /* ================= constants ================= */
+      var CATEGORIES = ["채소","과일","육류","해산물","유제품·계란","가공식품","양념·소스","음료","간식·디저트","곡물·면","기타"];
+      var STORAGES = ["냉장","냉동","김치냉장고","실온"];
+      var UNITS = ["개","팩","봉지","병","캔","통","상자","판","모","줄","단","포기","송이","마리","장","알","g","kg","ml","L"];
+      var CATEGORY_META = {
+        "채소": { stamp: "채", bg: "#e3f5df", fg: "#3d8a34" },
+        "과일": { stamp: "과", bg: "#ffe3ec", fg: "#d93a72" },
+        "육류": { stamp: "육", bg: "#ffe6dd", fg: "#c7502e" },
+        "해산물": { stamp: "해", bg: "#e0f0fc", fg: "#2f7fc4" },
+        "유제품·계란": { stamp: "유", bg: "#fff3d6", fg: "#b07d10" },
+        "가공식품": { stamp: "가", bg: "#efe6ff", fg: "#7a55c7" },
+        "양념·소스": { stamp: "양", bg: "#ffe9d2", fg: "#c46a12" },
+        "음료": { stamp: "음", bg: "#dcf4f2", fg: "#1d8a80" },
+        "간식·디저트": { stamp: "간", bg: "#ffe0f4", fg: "#c23a9b" },
+        "곡물·면": { stamp: "곡", bg: "#f3ecd9", fg: "#8a6d2f" },
+        "기타": { stamp: "기", bg: "#ececf1", fg: "#6b6b7d" }
+      };
+      var STORAGE_META = {
+        "냉장": { bg: "var(--sky-soft)", fg: "var(--sky)", hint: "신선하게" },
+        "냉동": { bg: "var(--violet-soft)", fg: "var(--violet)", hint: "꽁꽁 얼려서" },
+        "김치냉장고": { bg: "var(--mint-soft)", fg: "var(--mint)", hint: "아삭하게" },
+        "실온": { bg: "var(--amber-soft)", fg: "var(--amber)", hint: "상온 보관" }
+      };
+      var QUICK_PRESETS = [
+        { name: "우유", category: "유제품·계란", storage: "냉장", quantity: 1, unit: "팩", expiryInDays: 7 },
+        { name: "계란", category: "유제품·계란", storage: "냉장", quantity: 1, unit: "판", expiryInDays: 14 },
+        { name: "대파", category: "채소", storage: "냉장", quantity: 1, unit: "단", expiryInDays: 7 },
+        { name: "양파", category: "채소", storage: "실온", quantity: 3, unit: "개", expiryInDays: 21 },
+        { name: "두부", category: "가공식품", storage: "냉장", quantity: 1, unit: "모", expiryInDays: 5 },
+        { name: "김치", category: "가공식품", storage: "김치냉장고", quantity: 1, unit: "통", expiryInDays: 30 },
+        { name: "닭가슴살", category: "육류", storage: "냉동", quantity: 1, unit: "팩", expiryInDays: 30 },
+        { name: "사과", category: "과일", storage: "냉장", quantity: 4, unit: "개", expiryInDays: 14 }
+      ];
+      var GUESS_RULES = [
+        { keywords: ["김치","깍두기","총각김치"], guess: { category: "가공식품", storage: "김치냉장고", expiryInDays: 30, unit: "통" } },
+        { keywords: ["아이스크림","빙수"], guess: { category: "간식·디저트", storage: "냉동", expiryInDays: 60, unit: "개" } },
+        { keywords: ["만두","냉동피자","치킨너겟","돈가스","돈까스"], guess: { category: "가공식품", storage: "냉동", expiryInDays: 30, unit: "봉지" } },
+        { keywords: ["계란","달걀","메추리알"], guess: { category: "유제품·계란", storage: "냉장", expiryInDays: 14, unit: "판" } },
+        { keywords: ["우유","요거트","요구르트","치즈","버터","생크림","두유"], guess: { category: "유제품·계란", storage: "냉장", expiryInDays: 7, unit: "팩" } },
+        { keywords: ["두부","순두부","연두부"], guess: { category: "가공식품", storage: "냉장", expiryInDays: 5, unit: "모" } },
+        { keywords: ["햄","소시지","베이컨","어묵","맛살","단무지","피클","잼"], guess: { category: "가공식품", storage: "냉장", expiryInDays: 14, unit: "팩" } },
+        { keywords: ["닭","돼지","소고기","삼겹","목살","갈비","불고기","다짐육","안심","등심","차돌","양지","사태"], guess: { category: "육류", storage: "냉장", expiryInDays: 3, unit: "팩" } },
+        { keywords: ["생선","고등어","연어","새우","오징어","조개","굴","전복","꽃게","멸치","참치캔","꽁치","갈치","명태","낙지","문어","홍합","바지락"], guess: { category: "해산물", storage: "냉장", expiryInDays: 2, unit: "팩" } },
+        { keywords: ["양파","마늘","감자","고구마","생강"], guess: { category: "채소", storage: "실온", expiryInDays: 21, unit: "개" } },
+        { keywords: ["대파","쪽파","부추"], guess: { category: "채소", storage: "냉장", expiryInDays: 7, unit: "단" } },
+        { keywords: ["당근","오이","토마토","상추","배추","무","호박","버섯","시금치","콩나물","숙주","고추","파프리카","브로콜리","양배추","깻잎","청경채","아스파라거스","셀러리","피망","가지","옥수수","연근","우엉","미나리","쑥갓","얼갈이","열무"], guess: { category: "채소", storage: "냉장", expiryInDays: 7, unit: "개" } },
+        { keywords: ["바나나"], guess: { category: "과일", storage: "실온", expiryInDays: 5, unit: "송이" } },
+        { keywords: ["사과","배","딸기","포도","귤","오렌지","레몬","키위","복숭아","수박","참외","멜론","망고","블루베리","체리","자두","감","파인애플","아보카도"], guess: { category: "과일", storage: "냉장", expiryInDays: 7, unit: "개" } },
+        { keywords: ["간장","고추장","된장","쌈장","케첩","마요네즈","식초","참기름","들기름","설탕","소금","고춧가루","후추","카레","소스","드레싱","맛술","미림","올리고당","꿀","물엿","춘장","굴소스"], guess: { category: "양념·소스", storage: "실온", expiryInDays: null, unit: "병" } },
+        { keywords: ["주스","콜라","사이다","맥주","소주","와인","커피","음료","탄산수","식혜","수정과"], guess: { category: "음료", storage: "냉장", expiryInDays: 30, unit: "병" } },
+        { keywords: ["과자","초콜릿","사탕","빵","케이크","쿠키","젤리","떡볶이떡"], guess: { category: "간식·디저트", storage: "실온", expiryInDays: 14, unit: "봉지" } },
+        { keywords: ["떡"], guess: { category: "곡물·면", storage: "냉동", expiryInDays: 30, unit: "봉지" } },
+        { keywords: ["쌀","라면","파스타","국수","면","밀가루","잡곡","귀리","현미","보리","콩","팥","당면","우동","소면","스파게티"], guess: { category: "곡물·면", storage: "실온", expiryInDays: null, unit: "봉지" } }
+      ];
+      function guessIngredient(name) {
+        var compact = String(name).replace(/\s+/g, "");
+        for (var i = 0; i < GUESS_RULES.length; i++) {
+          var rule = GUESS_RULES[i];
+          var hit = rule.keywords.some(function (k) { return compact.indexOf(k) !== -1; });
+          if (hit) {
+            var g = { category: rule.guess.category, storage: rule.guess.storage, expiryInDays: rule.guess.expiryInDays, unit: rule.guess.unit };
+            if (compact.indexOf("냉동") !== -1) { g.storage = "냉동"; g.expiryInDays = Math.max(g.expiryInDays || 0, 30); }
+            return g;
+          }
+        }
+        if (compact.indexOf("냉동") !== -1) return { category: "기타", storage: "냉동", expiryInDays: 30, unit: "팩" };
+        return { category: "기타", storage: "냉장", expiryInDays: null, unit: "개" };
+      }
+      var UNIT_PATTERN = "개|팩|봉지|병|캔|통|상자|판|모|줄|단|포기|송이|마리|장|알|kg|g|ml|L";
+      function parseIngredientLines(text) {
+        return String(text).split(/[\n,]/)
+          .map(function (line) { return line.trim().replace(/^[-•·]\s*/, ""); })
+          .filter(Boolean).slice(0, 50)
+          .map(function (line) {
+            var name = line, quantity = 1, unit = null;
+            var times = line.match(/^(.+?)\s*[x×]\s*(\d+(?:\.\d+)?)$/i);
+            var trailing = line.match(new RegExp("^(.+?)\\s*(\\d+(?:\\.\\d+)?)\\s*(" + UNIT_PATTERN + ")$"));
+            var leading = line.match(new RegExp("^(\\d+(?:\\.\\d+)?)\\s*(" + UNIT_PATTERN + ")\\s+(.+)$"));
+            if (times) { name = times[1].trim(); quantity = Number(times[2]); }
+            else if (trailing) { name = trailing[1].trim(); quantity = Number(trailing[2]); unit = trailing[3]; }
+            else if (leading) { quantity = Number(leading[1]); unit = leading[2]; name = leading[3].trim(); }
+            var guess = guessIngredient(name);
+            return {
+              name: name.slice(0, 60), category: guess.category, storage: guess.storage,
+              quantity: (isNaN(quantity) || quantity <= 0) ? 1 : quantity,
+              unit: unit || guess.unit, expiryInDays: guess.expiryInDays
+            };
+          })
+          .filter(function (item) { return item.name.length > 0; });
+      }
+      function normalizeName(name) { return String(name).replace(/\s+/g, "").toLowerCase(); }
+
+      /* ================= date helpers ================= */
+      function pad2(n) { return String(n).padStart(2, "0"); }
+      function todayStr() { var d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+      function addDaysStr(base, days) {
+        var p = base.split("-").map(Number);
+        var d = new Date(p[0], p[1] - 1, p[2] + days);
+        return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+      }
+      function daysLeft(expiryDate) {
+        if (!expiryDate) return null;
+        function toUtc(v) { var p = v.split("-").map(Number); return Date.UTC(p[0], p[1] - 1, p[2]); }
+        return Math.round((toUtc(expiryDate) - toUtc(todayStr())) / 86400000);
+      }
+      function formatDateKo(value) {
+        if (!value) return "날짜 없음";
+        var p = value.split("-").map(Number);
+        var wd = ["일","월","화","수","목","금","토"][new Date(p[0], p[1] - 1, p[2]).getDay()];
+        return p[1] + "월 " + p[2] + "일 (" + wd + ")";
+      }
+      function expiryTone(days) {
+        if (days === null) return "none";
+        if (days < 0) return "expired";
+        if (days <= 2) return "urgent";
+        if (days <= 7) return "soon";
+        return "ok";
+      }
+      function ddayLabel(days) {
+        if (days === null) return "날짜 없음";
+        if (days < 0) return (-days) + "일 지남";
+        if (days === 0) return "오늘까지";
+        if (days === 1) return "내일까지";
+        return "D-" + days;
+      }
+      var TONE_STYLE = {
+        expired: "background:var(--red);color:#fff",
+        urgent: "background:var(--red-soft);color:var(--red)",
+        soon: "background:var(--amber-soft);color:var(--amber)",
+        ok: "background:var(--mint-soft);color:var(--mint)",
+        none: "background:var(--bg-soft);color:var(--dim)"
+      };
+      function formatQty(q) { return String(Math.round(q * 100) / 100); }
+      function josa(word, withBatchim, withoutBatchim) {
+        var t = String(word).trim();
+        var last = t.charCodeAt(t.length - 1);
+        if (isNaN(last) || last < 0xac00 || last > 0xd7a3) return withoutBatchim;
+        return (last - 0xac00) % 28 !== 0 ? withBatchim : withoutBatchim;
+      }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+      /* ================= icons ================= */
+      var ICONS = {
+        plus: ["M12 5v14","M5 12h14"], minus: ["M5 12h14"],
+        x: ["M18 6 6 18","M6 6l12 12"],
+        search: ["M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z","m20 20-3.8-3.8"],
+        pencil: ["M12 20h9","M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"],
+        trash: ["M3 6h18","M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2","M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6","M10 11v6","M14 11v6"],
+        check: ["M20 6 9 17l-5-5"],
+        basket: ["M5 9h14l-1.3 10.2A2 2 0 0 1 15.7 21H8.3a2 2 0 0 1-2-1.8Z","M8.5 9a3.5 3.5 0 0 1 7 0","M9.5 13v4","M14.5 13v4"],
+        fridge: ["M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z","M5 10h14","M8 6v2","M8 13v3"],
+        snow: ["M12 2v20","m4 6 16 12","m20 6-16 12","M12 2l-2 3","m12 2 2 3","m12 22-2-3","m12 22 2-3"],
+        calendar: ["M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z","M3 10h18","M8 3v4","M16 3v4"],
+        alert: ["M12 3 2.5 20h19Z","M12 10v4","M12 17.5h.01"],
+        clock: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z","M12 7v5l3 2"],
+        grid: ["M4 4h7v7H4Z","M13 4h7v7h-7Z","M4 13h7v7H4Z","M13 13h7v7h-7Z"],
+        sparkle: ["M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z","M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"],
+        chevron: ["m9 6 6 6-6 6"],
+        heart: ["M12 20.5S3.5 15 3.5 9.3A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.5 3.3c0 5.7-8.5 11.2-8.5 11.2Z"],
+        chef: ["M7 13.5A4.5 4.5 0 0 1 7.6 4.6a5 5 0 0 1 8.8 0A4.5 4.5 0 0 1 17 13.5","M7 13.5V20h10v-6.5","M7 16.5h10"],
+        layers: ["m12 3 9 5-9 5-9-5Z","m3 13 9 5 9-5"],
+        refresh: ["M20 12a8 8 0 1 1-2.3-5.6","M20 3v5h-5"],
+        download: ["M12 3v12","m7 10 5 5 5-5","M4 21h16"],
+        upload: ["M12 15V3","m7 8 5-5 5 5","M4 21h16"],
+        file: ["M6 2h8l4 4v16H6Z","M14 2v4h4"]
+      };
+      function icon(name, size) {
+        var paths = (ICONS[name] || []).map(function (d) { return '<path d="' + d + '"/>'; }).join("");
+        return '<svg width="' + (size || 18) + '" height="' + (size || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + "</svg>";
+      }
+      function stamp(category, size) {
+        var meta = CATEGORY_META[category] || CATEGORY_META["기타"];
+        size = size || 44;
+        return '<span class="stamp" aria-hidden="true" style="width:' + size + "px;height:" + size + "px;background:" + meta.bg + ";color:" + meta.fg + ";font-size:" + Math.round(size * 0.44) + 'px">' + meta.stamp + "</span>";
+      }
+      function ddayPill(item) {
+        var days = daysLeft(item.expiryDate);
+        var tone = expiryTone(days);
+        return '<span class="pill" style="' + TONE_STYLE[tone] + '">' + (tone === "expired" ? icon("alert", 12) : "") + ddayLabel(days) + "</span>";
+      }
+      function storageChip(storage) {
+        var meta = STORAGE_META[storage] || STORAGE_META["냉장"];
+        return '<span class="chip" style="background:' + meta.bg + ";color:" + meta.fg + '">' + icon(storage === "냉동" ? "snow" : "fridge", 12) + esc(storage) + "</span>";
+      }
+
+      /* ================= state (browser-local) ================= */
+      var STORAGE_KEY = "bin-naengjanggo-v1";
+      var db = { ingredients: [], shopping: [] };
+      function loadDb() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.ingredients) && Array.isArray(parsed.shopping)) {
+            db = { ingredients: parsed.ingredients, shopping: parsed.shopping };
+          }
+        } catch (e) { /* storage unavailable: run in-memory */ }
+      }
+      function saveDb() {
+        try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) { /* ignore */ }
+      }
+      var ui = {
+        tab: "overview", search: "", storageFilter: "전체", categoryFilter: "전체",
+        sort: "expiry", tidyMode: false, selected: {}, menus: null, menuRound: 0, addedMenus: {}
+      };
+      var toastTimer = null;
+      function showToast(message) {
+        var root = document.getElementById("toast-root");
+        root.innerHTML = '<div class="toast" role="status">' + esc(message) + "</div>";
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () { root.innerHTML = ""; }, 3200);
+      }
+
+      /* ================= derived data ================= */
+      function expiredItems() { return db.ingredients.filter(function (i) { var d = daysLeft(i.expiryDate); return d !== null && d < 0; }); }
+      function urgentItems() { return db.ingredients.filter(function (i) { var d = daysLeft(i.expiryDate); return d !== null && d >= 0 && d <= 3; }); }
+      function eatFirstItems() {
+        return db.ingredients.filter(function (i) { var d = daysLeft(i.expiryDate); return d !== null && d <= 7; })
+          .sort(function (a, b) { return daysLeft(a.expiryDate) - daysLeft(b.expiryDate); });
+      }
+      function shoppingLeft() { return db.shopping.filter(function (s) { return !s.isDone; }); }
+      function shoppingDone() { return db.shopping.filter(function (s) { return s.isDone; }); }
+      function duplicateGroups() {
+        var groups = {};
+        db.ingredients.forEach(function (item) {
+          var key = normalizeName(item.name) + "|" + item.storage + "|" + item.unit;
+          (groups[key] = groups[key] || []).push(item);
+        });
+        return Object.keys(groups).map(function (k) { return groups[k]; }).filter(function (g) { return g.length > 1; });
+      }
+      function fridgeScore() {
+        if (db.ingredients.length === 0) return null;
+        var expired = expiredItems().length;
+        var urgent = urgentItems().length;
+        var soon = db.ingredients.filter(function (i) { var d = daysLeft(i.expiryDate); return d !== null && d > 3 && d <= 7; }).length;
+        var noDate = db.ingredients.filter(function (i) { return !i.expiryDate && i.quantity > 0; }).length;
+        var empty = db.ingredients.filter(function (i) { return i.quantity <= 0; }).length;
+        var dupExtra = duplicateGroups().reduce(function (sum, g) { return sum + g.length - 1; }, 0);
+        return Math.max(0, Math.min(100,
+          100 - Math.min(48, expired * 12) - urgent * 5 - soon * 2 - Math.min(16, noDate * 2) - empty * 4 - dupExtra * 5));
+      }
+      function findIngredient(id) { return db.ingredients.filter(function (i) { return i.id === id; })[0] || null; }
+      function findShopping(id) { return db.shopping.filter(function (s) { return s.id === id; })[0] || null; }
+
+      /* ================= menu suggestions (rule-based) ================= */
+      var MENU_CATALOG = [
+        { title: "김치찌개", minutes: 25, needs: [["김치",["김치"]],["두부",["두부"]],["돼지고기",["돼지","삼겹","목살"]],["대파",["대파"]]] },
+        { title: "된장찌개", minutes: 20, needs: [["된장",["된장"]],["두부",["두부"]],["애호박",["호박"]],["양파",["양파"]],["감자",["감자"]]] },
+        { title: "순두부찌개", minutes: 15, needs: [["순두부",["순두부","두부"]],["계란",["계란","달걀"]],["대파",["대파"]]] },
+        { title: "김치볶음밥", minutes: 15, needs: [["김치",["김치"]],["밥",["밥","쌀"]],["계란",["계란","달걀"]],["대파",["대파"]]] },
+        { title: "계란볶음밥", minutes: 12, needs: [["계란",["계란","달걀"]],["밥",["밥","쌀"]],["대파",["대파"]],["당근",["당근"]]] },
+        { title: "새우볶음밥", minutes: 15, needs: [["새우",["새우"]],["밥",["밥","쌀"]],["계란",["계란","달걀"]],["대파",["대파"]]] },
+        { title: "계란말이", minutes: 10, needs: [["계란",["계란","달걀"]],["대파",["대파"]],["당근",["당근"]]] },
+        { title: "두부조림", minutes: 15, needs: [["두부",["두부"]],["대파",["대파"]],["고추",["고추"]]] },
+        { title: "콩나물국", minutes: 15, needs: [["콩나물",["콩나물"]],["대파",["대파"]],["마늘",["마늘"]]] },
+        { title: "미역국", minutes: 25, needs: [["미역",["미역"]],["소고기",["소고기","양지"]],["마늘",["마늘"]]] },
+        { title: "떡볶이", minutes: 20, needs: [["떡",["떡"]],["어묵",["어묵"]],["대파",["대파"]],["고추장",["고추장"]]] },
+        { title: "계란 라면", minutes: 8, needs: [["라면",["라면"]],["계란",["계란","달걀"]],["대파",["대파"]]] },
+        { title: "토마토 파스타", minutes: 20, needs: [["파스타면",["파스타","스파게티"]],["토마토",["토마토"]],["마늘",["마늘"]],["양파",["양파"]]] },
+        { title: "카레라이스", minutes: 30, needs: [["카레",["카레"]],["감자",["감자"]],["양파",["양파"]],["당근",["당근"]],["밥",["밥","쌀"]]] },
+        { title: "닭볶음탕", minutes: 40, needs: [["닭고기",["닭"]],["감자",["감자"]],["양파",["양파"]],["당근",["당근"]],["대파",["대파"]]] },
+        { title: "소불고기", minutes: 25, needs: [["소고기",["소고기","불고기","등심"]],["양파",["양파"]],["대파",["대파"]],["버섯",["버섯"]]] },
+        { title: "삼겹살 쌈밥", minutes: 20, needs: [["삼겹살",["삼겹"]],["상추",["상추"]],["마늘",["마늘"]],["쌈장",["쌈장"]]] },
+        { title: "고등어구이", minutes: 15, needs: [["고등어",["고등어"]],["레몬",["레몬"]]] },
+        { title: "만둣국", minutes: 15, needs: [["만두",["만두"]],["계란",["계란","달걀"]],["대파",["대파"]]] },
+        { title: "프렌치토스트", minutes: 12, needs: [["식빵",["빵"]],["계란",["계란","달걀"]],["우유",["우유"]]] },
+        { title: "과일 요거트 볼", minutes: 5, needs: [["요거트",["요거트","요구르트"]],["과일",["딸기","사과","바나나","블루베리","키위","망고"]]] },
+        { title: "계란 샐러드", minutes: 10, needs: [["계란",["계란","달걀"]],["상추",["상추"]],["토마토",["토마토"]],["오이",["오이"]]] },
+        { title: "비빔밥", minutes: 20, needs: [["밥",["밥","쌀"]],["계란",["계란","달걀"]],["시금치",["시금치"]],["당근",["당근"]],["콩나물",["콩나물"]],["고추장",["고추장"]]] },
+        { title: "잡채", minutes: 35, needs: [["당면",["당면"]],["시금치",["시금치"]],["당근",["당근"]],["양파",["양파"]],["버섯",["버섯"]]] },
+        { title: "어묵탕", minutes: 15, needs: [["어묵",["어묵"]],["무",["무"]],["대파",["대파"]]] },
+        { title: "김치전", minutes: 15, needs: [["김치",["김치"]],["밀가루",["밀가루","부침가루"]],["대파",["대파"]]] },
+        { title: "감자조림", minutes: 20, needs: [["감자",["감자"]],["양파",["양파"]],["당근",["당근"]]] },
+        { title: "오므라이스", minutes: 20, needs: [["계란",["계란","달걀"]],["밥",["밥","쌀"]],["양파",["양파"]],["당근",["당근"]],["케첩",["케첩"]]] },
+        { title: "닭가슴살 샐러드", minutes: 15, needs: [["닭가슴살",["닭"]],["상추",["상추"]],["토마토",["토마토"]],["오이",["오이"]]] },
+        { title: "야채볶음", minutes: 12, needs: [["양파",["양파"]],["당근",["당근"]],["버섯",["버섯"]],["파프리카",["파프리카","피망"]]] }
+      ];
+      function suggestMenus(round) {
+        var available = db.ingredients.filter(function (i) {
+          var d = daysLeft(i.expiryDate);
+          return i.quantity > 0 && (d === null || d >= 0);
+        });
+        if (available.length === 0) return [];
+        var scored = MENU_CATALOG.map(function (menu) {
+          var uses = [], missing = [], score = 0, urgentNames = [];
+          menu.needs.forEach(function (need) {
+            var label = need[0], keys = need[1];
+            var found = null;
+            available.forEach(function (item) {
+              if (found) return;
+              var compact = normalizeName(item.name);
+              if (keys.some(function (k) { return compact.indexOf(normalizeName(k)) !== -1; })) found = item;
+            });
+            if (found) {
+              uses.push(found.name);
+              var d = daysLeft(found.expiryDate);
+              if (d !== null && d <= 3) { score += 4; urgentNames.push(found.name); }
+              else if (d !== null && d <= 7) score += 2.5;
+              else score += 1.5;
+            } else {
+              missing.push(label);
+              score -= 1.2;
+            }
+          });
+          return { title: menu.title, minutes: menu.minutes, uses: uses, missing: missing, score: score, urgentNames: urgentNames };
+        }).filter(function (m) { return m.uses.length > 0; });
+        scored.sort(function (a, b) { return b.score - a.score || a.missing.length - b.missing.length; });
+        var pool = scored.slice(0, 9);
+        if (pool.length <= 3) return pool.map(withReason);
+        var start = (round * 3) % pool.length;
+        var picked = [];
+        for (var i = 0; i < 3; i++) picked.push(pool[(start + i) % pool.length]);
+        return picked.map(withReason);
+        function withReason(m) {
+          var reason = m.urgentNames.length > 0
+            ? "임박한 " + m.urgentNames.slice(0, 2).join(", ") + josa(m.urgentNames[0], "을", "를") + " 먼저 쓰는 메뉴예요."
+            : "냉장고 속 " + m.uses.slice(0, 2).join(", ") + josa(m.uses[0], "으로", "로") + " 가볍게 만들어요.";
+          return { title: m.title, minutes: m.minutes, uses: m.uses, missing: m.missing, reason: reason };
+        }
+      }
+
+      /* ================= hero art (inline SVG) ================= */
+      function heroArt() {
+        return '<svg class="hero-art" viewBox="0 0 320 330" role="img" aria-label="재료로 가득한 분홍 냉장고 그림">' +
+          '<ellipse cx="185" cy="316" rx="105" ry="12" fill="#f6c9d8" opacity="0.7"/>' +
+          '<rect x="105" y="18" width="165" height="292" rx="30" fill="#ffb9d0"/>' +
+          '<rect x="105" y="18" width="165" height="292" rx="30" fill="none" stroke="#f45b8c" stroke-width="4"/>' +
+          '<rect x="105" y="118" width="165" height="5" fill="#f45b8c" opacity="0.55"/>' +
+          '<rect x="122" y="52" width="9" height="42" rx="4.5" fill="#fff"/>' +
+          '<rect x="122" y="140" width="9" height="56" rx="4.5" fill="#fff"/>' +
+          '<circle cx="175" cy="66" r="7" fill="#472b35"/><circle cx="215" cy="66" r="7" fill="#472b35"/>' +
+          '<circle cx="177.5" cy="63.5" r="2.4" fill="#fff"/><circle cx="217.5" cy="63.5" r="2.4" fill="#fff"/>' +
+          '<path d="M182 84q13 12 26 0" fill="none" stroke="#472b35" stroke-width="4.5" stroke-linecap="round"/>' +
+          '<ellipse cx="152" cy="84" rx="11" ry="7" fill="#ff8fb5" opacity="0.85"/>' +
+          '<ellipse cx="238" cy="84" rx="11" ry="7" fill="#ff8fb5" opacity="0.85"/>' +
+          '<path d="M160 34q6-14 20-16" fill="none" stroke="#2fae8f" stroke-width="5" stroke-linecap="round"/>' +
+          '<ellipse cx="196" cy="22" rx="13" ry="7" fill="#57c79b" transform="rotate(-24 196 22)"/>' +
+          '<rect x="150" y="160" width="92" height="10" rx="5" fill="#fff" opacity="0.75"/>' +
+          '<rect x="150" y="222" width="92" height="10" rx="5" fill="#fff" opacity="0.75"/>' +
+          '<circle cx="168" cy="146" r="13" fill="#ff5b6a"/><path d="M168 133q3-8 10-9" stroke="#2fae8f" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+          '<rect x="192" y="128" width="20" height="32" rx="5" fill="#fff"/><rect x="192" y="128" width="20" height="9" rx="4" fill="#7cc0f2"/>' +
+          '<circle cx="230" cy="148" r="12" fill="#ffb04d"/>' +
+          '<ellipse cx="166" cy="208" rx="15" ry="11" fill="#57c79b"/><ellipse cx="166" cy="200" rx="10" ry="8" fill="#7ed3ac"/>' +
+          '<rect x="196" y="192" width="17" height="30" rx="5" fill="#ffe3ec"/><rect x="196" y="192" width="17" height="8" rx="4" fill="#f45b8c"/>' +
+          '<circle cx="231" cy="210" r="11" fill="#ffd93d"/>' +
+          '<rect x="158" y="252" width="34" height="40" rx="8" fill="#fff" opacity="0.9"/><path d="M166 266h18M166 276h18" stroke="#f6d7e0" stroke-width="4" stroke-linecap="round"/>' +
+          '<circle cx="222" cy="272" r="17" fill="#ff8fb5"/><path d="M222 255q2-9 11-11" stroke="#2fae8f" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+          '<path class="anim-float" d="M66 70l4.5 12L82 86l-11.5 4L66 102l-4.5-12L50 86l11.5-4Z" fill="#f45b8c" opacity="0.75"/>' +
+          '<path d="M286 44l3.5 9.5L299 57l-9.5 3.5L286 70l-3.5-9.5L273 57l9.5-3.5Z" fill="#ffb04d" opacity="0.9"/>' +
+          '<circle cx="52" cy="160" r="7" fill="#7cc0f2" opacity="0.8"/><circle cx="292" cy="150" r="6" fill="#57c79b" opacity="0.8"/>' +
+          '<path d="M40 236q10-16 26-12" stroke="#ff8fb5" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+          "</svg>";
+      }
+
+      /* ================= rendering ================= */
+      function heroLine() {
+        var expired = expiredItems().length, urgent = urgentItems().length;
+        if (expired > 0) return "기한 지난 재료 " + expired + "개, 먼저 확인해요";
+        if (urgent > 0) return "3일 안에 먹어야 할 재료가 " + urgent + "개 있어요";
+        if (db.ingredients.length === 0) return "냉장고에 뭐가 있는지부터 적어볼까요?";
+        return "오늘도 냉장고가 포근해요";
+      }
+      function statCard(label, value, ic, fg, bg, tab) {
+        return '<button type="button" class="stat" data-action="goto-tab" data-tab="' + tab + '" aria-label="' + label + " " + value + '개 보기">' +
+          '<span class="ic" style="background:' + bg + ";color:" + fg + '">' + icon(ic, 17) + "</span>" +
+          '<span class="val font-display">' + value + "<small>개</small></span>" +
+          '<span class="lab">' + label + "</span></button>";
+      }
+      function render() {
+        var tabs = [
+          { id: "overview", label: "한눈에", ic: "grid", badge: 0 },
+          { id: "ingredients", label: "재료", ic: "fridge", badge: db.ingredients.length },
+          { id: "expiry", label: "유통기한", ic: "calendar", badge: expiredItems().length + urgentItems().length },
+          { id: "shopping", label: "장보기", ic: "basket", badge: shoppingLeft().length }
+        ];
+        var html = '<main class="wrap' + (ui.tidyMode ? " tidy" : "") + '">' +
+          '<section class="hero anim-pop">' + heroArt() +
+            '<div class="hero-text">' +
+              '<p class="hero-badge">' + icon("heart", 13) + " 우리집 냉장고</p>" +
+              '<h1 class="font-display">오늘 냉장고,<br/>뭐가 있을까?</h1>' +
+              '<p class="hero-line">' + esc(heroLine()) + "</p>" +
+              '<div class="hero-btns">' +
+                '<button type="button" class="btn btn-accent" data-action="add-ingredient">' + icon("plus", 16) + " 재료 추가</button>" +
+                '<button type="button" class="btn btn-white" data-action="add-shopping">' + icon("basket", 16) + " 장보기 추가</button>" +
+              "</div>" +
+            "</div>" +
+          "</section>" +
+          '<section class="stats" aria-label="냉장고 요약">' +
+            statCard("전체 재료", db.ingredients.length, "fridge", "var(--sky)", "var(--sky-soft)", "ingredients") +
+            statCard("3일 이내", urgentItems().length, "clock", "var(--amber)", "var(--amber-soft)", "expiry") +
+            statCard("기한 지남", expiredItems().length, "alert", "var(--red)", "var(--red-soft)", "expiry") +
+            statCard("장보기 남음", shoppingLeft().length, "basket", "var(--accent-deep)", "var(--bg-soft)", "shopping") +
+          "</section>" +
+          '<nav class="tabs" aria-label="냉장고 메뉴">' +
+            tabs.map(function (t) {
+              return '<button type="button" class="tab' + (ui.tab === t.id ? " on" : "") + '" aria-pressed="' + (ui.tab === t.id) + '" data-action="goto-tab" data-tab="' + t.id + '">' +
+                '<span class="tic">' + icon(t.ic, 16) + "</span><span>" + t.label + "</span>" +
+                (t.badge ? '<span class="badge">' + t.badge + "</span>" : "") + "</button>";
+            }).join("") +
+          "</nav>" +
+          '<div id="tab-body">' + renderTab() + "</div>" +
+          renderBackup() +
+          '<p class="footer-note">재료와 장보기 목록은 이 브라우저에만 저장돼요.<br/>다른 기기로 옮길 땐 위의 JSON 백업을 이용해 주세요.</p>' +
+        "</main>";
+        if (!ui.tidyMode) {
+          html += '<button type="button" class="fab" data-action="' + (ui.tab === "shopping" ? "add-shopping" : "add-ingredient") + '" aria-label="' + (ui.tab === "shopping" ? "장보기 항목 추가" : "재료 추가") + '">' +
+            icon("plus", 18) + (ui.tab === "shopping" ? "장보기 추가" : "재료 추가") + "</button>";
+        } else {
+          html += renderTidyBar();
+        }
+        document.getElementById("root").innerHTML = html;
+      }
+      function renderTab() {
+        if (ui.tab === "ingredients") return renderIngredients();
+        if (ui.tab === "expiry") return renderExpiry();
+        if (ui.tab === "shopping") return renderShopping();
+        return renderOverview();
+      }
+      function sectionHead(title, hint, actionHtml) {
+        return '<div class="sec-head"><div><h2 class="font-display">' + title + "</h2>" +
+          (hint ? '<p class="hint">' + hint + "</p>" : "") + "</div>" + (actionHtml || "") + "</div>";
+      }
+      function textBtn(label, action, extra) {
+        return '<button type="button" class="text-btn" data-action="' + action + '"' + (extra || "") + ">" + label + icon("chevron", 13) + "</button>";
+      }
+
+      /* ---------- overview ---------- */
+      function renderOverview() {
+        var score = fridgeScore();
+        var scoreLabel = score === null ? "재료를 넣으면 점수가 나와요"
+          : score >= 90 ? "반짝반짝 정리됐어요" : score >= 70 ? "포근하게 잘 챙기고 있어요"
+          : score >= 50 ? "조금 어수선해요" : "정리가 필요해요";
+        var expired = expiredItems(), empty = db.ingredients.filter(function (i) { return i.quantity <= 0; });
+        var dups = duplicateGroups();
+        var noDate = db.ingredients.filter(function (i) { return !i.expiryDate && i.quantity > 0; });
+        var done = shoppingDone();
+        var tasks = [];
+        if (expired.length) tasks.push({ label: "기한 지난 재료 " + expired.length + "개 확인하기", action: "정리하기", act: "tidy-expired", bg: "var(--red-soft)", fg: "var(--red)" });
+        if (empty.length) tasks.push({ label: "다 먹은 재료 " + empty.length + "개 치우기", action: "정리하기", act: "tidy-empty", bg: "var(--amber-soft)", fg: "var(--amber)" });
+        if (dups.length) tasks.push({ label: "같은 재료가 " + dups.length + "묶음 중복됐어요", action: "합치기", act: "open-merge", bg: "var(--violet-soft)", fg: "var(--violet)" });
+        if (noDate.length) tasks.push({ label: "유통기한 없는 재료 " + noDate.length + "개에 날짜 적기", action: "날짜 적기", act: "goto-expiry", bg: "var(--sky-soft)", fg: "var(--sky)" });
+        if (done.length) tasks.push({ label: "산 것 " + done.length + "개 냉장고에 넣기", action: "전부 넣기", act: "open-move-all", bg: "var(--bg-soft)", fg: "var(--accent-deep)" });
+
+        var radius = 34, circ = 2 * Math.PI * radius;
+        var filled = score === null ? 0 : (score / 100) * circ;
+        var ringColor = score === null ? "var(--border)" : score >= 70 ? "var(--mint)" : score >= 50 ? "var(--amber)" : "var(--red)";
+        var html = '<div class="anim-pop">';
+        html += '<section class="section card" style="margin-top:1.25rem"><div class="score-row">' +
+          '<span class="score-ring" role="img" aria-label="' + (score === null ? "냉장고 점수 없음" : "냉장고 점수 " + score + "점") + '">' +
+            '<svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">' +
+              '<circle cx="42" cy="42" r="' + radius + '" fill="none" stroke="var(--bg-soft)" stroke-width="9"/>' +
+              '<circle cx="42" cy="42" r="' + radius + '" fill="none" stroke="' + ringColor + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + filled.toFixed(1) + " " + circ.toFixed(1) + '"/>' +
+            "</svg>" +
+            '<span class="score-num"><span class="n font-display">' + (score === null ? "–" : score) + '</span><span class="l">냉장고 점수</span></span>' +
+          "</span>" +
+          '<div class="grow"><h2 class="font-display" style="font-size:1.25rem">오늘의 냉장고 정리</h2>' +
+            '<p style="margin-top:0.3rem;font-size:0.875rem;font-weight:700;color:var(--dim)">' + scoreLabel + "</p>" +
+            '<p style="margin-top:0.15rem;font-size:0.75rem;font-weight:500;color:var(--dim)">' +
+              (tasks.length ? "할 일이 " + tasks.length + "가지 남았어요. 하나씩 눌러서 끝내보세요." : "오늘 정리는 끝났어요. 마음 편히 요리하세요.") + "</p>" +
+          "</div></div>";
+        if (tasks.length) {
+          html += '<ul class="task-list">' + tasks.map(function (t) {
+            return '<li class="task"><span class="ic" style="background:' + t.bg + ";color:" + t.fg + '">' + icon("sparkle", 15) + "</span>" +
+              '<span class="lab">' + t.label + "</span>" +
+              '<button type="button" class="btn btn-accent btn-sm" data-action="' + t.act + '" aria-label="' + t.label + " — " + t.action + '">' + t.action + "</button></li>";
+          }).join("") + "</ul>";
+        }
+        html += "</section>";
+
+        if (db.ingredients.length === 0) {
+          html += '<section class="section card card-dash">' +
+            sectionHead("냉장고가 아직 비어 있어요", "자주 넣는 재료부터 골라서 채워보세요") +
+            '<div class="preset-row">' + QUICK_PRESETS.map(function (p, idx) {
+              return '<button type="button" class="preset" data-action="preset" data-idx="' + idx + '" aria-label="' + p.name + ' 재료 추가하기">' +
+                stamp(p.category, 26) + p.name + '<span style="color:var(--accent-deep);display:inline-flex">' + icon("plus", 14) + "</span></button>";
+            }).join("") + "</div>" +
+            '<button type="button" class="btn btn-dark" style="margin-top:1rem" data-action="open-bulk">' + icon("layers", 16) + " 여러 재료 한 번에 넣기</button>" +
+          "</section>";
+        }
+
+        var eatFirst = eatFirstItems();
+        html += '<section class="section">' +
+          sectionHead("먼저 먹어야 해요", "유통기한이 7일 안에 다가온 재료예요", textBtn("유통기한 전체", "goto-expiry"));
+        if (eatFirst.length === 0) {
+          html += '<div class="empty-note"><span class="ic" style="background:var(--mint-soft);color:var(--mint)">' + icon("check", 20) + "</span>" +
+            '<div><p class="t">급한 재료가 없어요</p><p class="s">유통기한을 넣은 재료 중 7일 안에 다가온 게 없어요.</p></div></div>';
+        } else {
+          html += '<ul class="stack">' + eatFirst.slice(0, 6).map(function (item) {
+            return '<li><button type="button" class="row-card" data-action="edit-ingredient" data-id="' + item.id + '" aria-label="' + esc(item.name) + " 수정, " + ddayLabel(daysLeft(item.expiryDate)) + '">' +
+              stamp(item.category) +
+              '<span class="grow"><span class="name" style="display:block">' + esc(item.name) + "</span>" +
+              '<span class="meta">' + formatQty(item.quantity) + esc(item.unit) + " · " + formatDateKo(item.expiryDate) + "까지 " + storageChip(item.storage) + "</span></span>" +
+              ddayPill(item) + "</button></li>";
+          }).join("") + "</ul>";
+        }
+        html += "</section>";
+
+        html += renderMenuSection();
+
+        html += '<section class="section">' + sectionHead("보관 장소별", "어디에 뭐가 몇 개 있는지 한눈에") +
+          '<div class="storage-grid">' + STORAGES.map(function (storage) {
+            var count = db.ingredients.filter(function (i) { return i.storage === storage; }).length;
+            var meta = STORAGE_META[storage];
+            var pct = db.ingredients.length ? Math.round((count / db.ingredients.length) * 100) : 0;
+            return '<button type="button" class="storage-card" data-action="open-storage" data-storage="' + storage + '" aria-label="' + storage + " 재료 " + count + '개 보기">' +
+              '<span class="ic" style="background:' + meta.bg + ";color:" + meta.fg + '">' + icon(storage === "냉동" ? "snow" : "fridge", 20) + "</span>" +
+              '<span class="t font-display">' + storage + "</span>" +
+              '<span class="s">' + meta.hint + " · " + count + "개</span>" +
+              '<span class="bar" aria-hidden="true"><i style="width:' + pct + "%;background:" + meta.fg + '"></i></span></button>';
+          }).join("") + "</div></section>";
+
+        var left = shoppingLeft();
+        html += '<section class="section">' +
+          sectionHead("장보기", left.length ? "아직 " + left.length + "개 남았어요" : "살 게 없어요", textBtn("장보기 열기", "goto-shopping"));
+        if (left.length === 0) {
+          html += '<div class="empty-note"><span class="ic" style="background:var(--bg-soft);color:var(--accent-deep)">' + icon("basket", 20) + "</span>" +
+            '<div><p class="t">장바구니가 비어 있어요</p><p class="s">떨어지기 전에 미리 담아두세요.</p></div></div>';
+        } else {
+          html += '<ul class="list-card">' + left.slice(0, 5).map(function (item) {
+            return '<li class="list-row">' +
+              '<button type="button" class="check" data-action="toggle-shopping" data-id="' + item.id + '" aria-label="' + esc(item.name) + ' 샀어요로 표시">' + icon("check", 15) + "</button>" +
+              '<span class="grow" style="font-size:0.875rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(item.name) +
+                (item.priority === "high" ? '<span class="important">중요</span>' : "") + "</span>" +
+              '<span style="font-size:0.875rem;font-weight:500;color:var(--dim)">' + formatQty(item.quantity) + esc(item.unit) + "</span></li>";
+          }).join("") + "</ul>";
+        }
+        html += "</section></div>";
+        return html;
+      }
+      function renderMenuSection() {
+        var count = db.ingredients.filter(function (i) { return i.quantity > 0; }).length;
+        var html = '<section class="section">' +
+          sectionHead("오늘 뭐 해먹지?", "유통기한 임박한 재료부터 쓰는 메뉴를 골라드려요",
+            '<button type="button" class="btn btn-accent btn-sm" data-action="suggest-menus"' + (count === 0 ? " disabled" : "") + ">" +
+              icon(ui.menus ? "refresh" : "chef", 14) + (ui.menus ? "다시 추천" : "메뉴 추천받기") + "</button>");
+        if (count === 0) {
+          html += '<p class="empty-note" style="display:block;font-size:0.875rem;font-weight:500;color:var(--dim)">재료를 넣으면 냉장고 속 재료로 만들 수 있는 메뉴를 추천해 드려요.</p>';
+        } else if (ui.menus === null) {
+          html += '<p class="empty-note" style="display:block;font-size:0.875rem;font-weight:500;color:var(--dim)">보관 중인 재료 ' + count + "개를 보고, 임박한 재료부터 쓰는 메뉴 3가지를 제안해요.</p>";
+        } else if (ui.menus.length === 0) {
+          html += '<p class="empty-note" style="display:block;font-size:0.875rem;font-weight:500;color:var(--dim)">추천할 재료가 아직 없어요. 기한이 지난 재료는 메뉴에 쓰지 않아요.</p>';
+        } else {
+          html += '<ul class="menu-grid">' + ui.menus.map(function (menu) {
+            var added = !!ui.addedMenus[menu.title];
+            var card = '<li class="menu-card anim-pop"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.5rem">' +
+              '<h3 class="font-display">' + esc(menu.title) + "</h3>" +
+              '<span class="pill" style="background:var(--amber-soft);color:var(--amber);font-size:0.68rem;font-weight:900">' + icon("clock", 11) + " 약 " + menu.minutes + "분</span></div>" +
+              '<p class="menu-reason">' + esc(menu.reason) + "</p>" +
+              '<p class="menu-lab">냉장고에서 쓰는 재료</p><div class="tag-row">' +
+              menu.uses.map(function (n) { return '<span class="tag" style="background:var(--mint-soft);color:var(--mint)">' + esc(n) + "</span>"; }).join("") + "</div>";
+            if (menu.missing.length) {
+              card += '<p class="menu-lab">부족한 재료</p><div class="tag-row">' +
+                menu.missing.map(function (n) { return '<span class="tag" style="background:var(--amber-soft);color:var(--amber)">' + esc(n) + "</span>"; }).join("") + "</div>" +
+                '<button type="button" class="btn btn-soft btn-sm" style="margin-top:1rem;width:100%" data-action="menu-add-missing" data-title="' + esc(menu.title) + '"' + (added ? " disabled" : "") + ' aria-label="' + esc(menu.title) + ' 부족한 재료 장보기에 담기">' +
+                icon(added ? "check" : "basket", 14) + (added ? "장보기에 담았어요" : "부족한 재료 " + menu.missing.length + "개 담기") + "</button>";
+            }
+            return card + "</li>";
+          }).join("") + "</ul>";
+        }
+        return html + "</section>";
+      }
+
+      /* ---------- ingredients ---------- */
+      function filteredIngredients() {
+        var q = normalizeName(ui.search);
+        var rows = db.ingredients.filter(function (i) {
+          return (ui.storageFilter === "전체" || i.storage === ui.storageFilter) &&
+            (ui.categoryFilter === "전체" || i.category === ui.categoryFilter) &&
+            (!q || normalizeName(i.name).indexOf(q) !== -1 || normalizeName(i.memo || "").indexOf(q) !== -1);
+        });
+        if (ui.sort === "name") rows.sort(function (a, b) { return a.name.localeCompare(b.name, "ko"); });
+        else if (ui.sort === "recent") rows.sort(function (a, b) { return String(b.createdAt).localeCompare(String(a.createdAt)); });
+        else rows.sort(function (a, b) {
+          var da = daysLeft(a.expiryDate), dbd = daysLeft(b.expiryDate);
+          return (da === null ? 9999 : da) - (dbd === null ? 9999 : dbd) || a.name.localeCompare(b.name, "ko");
+        });
+        return rows;
+      }
+      function renderIngredients() {
+        var html = '<div class="anim-pop"><section class="section" style="margin-top:1.25rem">' +
+          sectionHead(ui.tidyMode ? "정리하기" : "재료", "전체 " + db.ingredients.length + "개",
+            ui.tidyMode
+              ? '<button type="button" class="text-btn" data-action="exit-tidy">정리 끝내기</button>'
+              : '<span style="display:flex;gap:0.45rem;flex-shrink:0">' +
+                  '<button type="button" class="text-btn" data-action="open-bulk">' + icon("layers", 13) + " 한 번에 넣기</button>" +
+                  (db.ingredients.length ? '<button type="button" class="text-btn" data-action="enter-tidy">' + icon("sparkle", 13) + " 정리하기</button>" : "") +
+                "</span>");
+        html += '<div class="toolbar">' +
+          '<label class="search-box">' + icon("search", 17) +
+            '<input type="text" id="ing-search" placeholder="재료 이름으로 찾기" value="' + esc(ui.search) + '" aria-label="재료 검색" /></label>' +
+          '<div class="filter-row" role="group" aria-label="보관 장소 필터">' +
+            ["전체"].concat(STORAGES).map(function (s) {
+              return '<button type="button" class="fchip' + (ui.storageFilter === s ? " on" : "") + '" data-action="filter-storage" data-value="' + s + '" aria-pressed="' + (ui.storageFilter === s) + '">' + s + "</button>";
+            }).join("") +
+            '<select class="sort-select" id="ing-sort" aria-label="정렬">' +
+              '<option value="expiry"' + (ui.sort === "expiry" ? " selected" : "") + ">유통기한 임박순</option>" +
+              '<option value="name"' + (ui.sort === "name" ? " selected" : "") + ">이름순</option>" +
+              '<option value="recent"' + (ui.sort === "recent" ? " selected" : "") + ">최근 추가순</option>" +
+            "</select></div>" +
+          '<div class="filter-row" role="group" aria-label="분류 필터">' +
+            ["전체"].concat(CATEGORIES).map(function (c) {
+              return '<button type="button" class="fchip' + (ui.categoryFilter === c ? " on" : "") + '" data-action="filter-category" data-value="' + c + '" aria-pressed="' + (ui.categoryFilter === c) + '">' + c + "</button>";
+            }).join("") +
+          "</div></div>";
+        html += '<div id="ing-list" style="margin-top:1rem">' + renderIngredientList() + "</div>";
+        return html + "</section></div>";
+      }
+      function renderIngredientList() {
+        var rows = filteredIngredients();
+        if (db.ingredients.length === 0) {
+          return '<div class="card card-dash">' + sectionHead("냉장고가 아직 비어 있어요", "자주 넣는 재료부터 골라서 채워보세요") +
+            '<div class="preset-row">' + QUICK_PRESETS.map(function (p, idx) {
+              return '<button type="button" class="preset" data-action="preset" data-idx="' + idx + '" aria-label="' + p.name + ' 재료 추가하기">' +
+                stamp(p.category, 26) + p.name + '<span style="color:var(--accent-deep);display:inline-flex">' + icon("plus", 14) + "</span></button>";
+            }).join("") + "</div>" +
+            '<button type="button" class="btn btn-dark" style="margin-top:1rem" data-action="open-bulk">' + icon("layers", 16) + " 여러 재료 한 번에 넣기</button></div>";
+        }
+        if (rows.length === 0) {
+          return '<div class="empty-note"><span class="ic" style="background:var(--bg-soft);color:var(--accent-deep)">' + icon("search", 20) + "</span>" +
+            '<div><p class="t">찾는 재료가 없어요</p><p class="s">검색어나 필터를 바꿔보세요.</p></div></div>';
+        }
+        return '<ul class="ing-grid">' + rows.map(ingredientCard).join("") + "</ul>";
+      }
+      function ingredientCard(item) {
+        var empty = item.quantity <= 0;
+        var selected = !!ui.selected[item.id];
+        var head = '<div class="ing-top">' +
+          (ui.tidyMode ? '<span class="sel-circle' + (selected ? " on" : "") + '" aria-hidden="true">' + icon("check", 14) + "</span>" : "") +
+          stamp(item.category) +
+          '<span class="grow"><span class="name" style="display:block">' + esc(item.name) + "</span>" +
+            '<span class="meta">' + storageChip(item.storage) +
+              '<span class="chip" style="background:var(--surface-soft);color:var(--dim)">' + esc(item.category) + "</span>" +
+              (item.expiryDate ? "<span>" + formatDateKo(item.expiryDate) + "까지</span>" : "<span>유통기한 날짜 없음</span>") +
+            "</span>" +
+            (item.memo ? '<span class="meta">' + esc(item.memo) + "</span>" : "") +
+            (empty ? '<span class="meta" style="color:var(--amber);font-weight:900">다 먹었어요</span>' : "") +
+          "</span>" + ddayPill(item) + "</div>";
+        if (ui.tidyMode) {
+          return '<li><button type="button" class="ing-card' + (selected ? " selected" : "") + '" style="width:100%;text-align:left" data-action="toggle-select" data-id="' + item.id + '" aria-pressed="' + selected + '" aria-label="' + esc(item.name) + (selected ? " 선택 해제" : " 선택") + '">' + head +
+            '<span class="meta" style="margin-top:0.6rem">' + formatQty(item.quantity) + esc(item.unit) + "</span></button></li>";
+        }
+        return '<li class="ing-card' + (empty ? " is-empty" : "") + '">' + head +
+          '<div style="margin-top:0.85rem;display:flex;align-items:center;gap:0.6rem">' +
+            '<span class="qty-ctl">' +
+              '<button type="button" data-action="qty-minus" data-id="' + item.id + '" aria-label="' + esc(item.name) + ' 수량 줄이기">' + icon("minus", 15) + "</button>" +
+              '<span class="q">' + formatQty(item.quantity) + esc(item.unit) + "</span>" +
+              '<button type="button" data-action="qty-plus" data-id="' + item.id + '" aria-label="' + esc(item.name) + ' 수량 늘리기">' + icon("plus", 15) + "</button>" +
+            "</span>" +
+            '<span class="grow"></span>' +
+            '<button type="button" class="icon-btn" data-action="edit-ingredient" data-id="' + item.id + '" aria-label="' + esc(item.name) + ' 수정">' + icon("pencil", 16) + "</button>" +
+            '<button type="button" class="icon-btn" data-action="delete-ingredient" data-id="' + item.id + '" aria-label="' + esc(item.name) + ' 삭제">' + icon("trash", 16) + "</button>" +
+          "</div>" +
+          '<div class="ing-actions">' +
+            '<button type="button" class="btn ' + (empty ? "btn-accent" : "btn-soft") + '" data-action="ing-to-shopping" data-id="' + item.id + '">' + icon("basket", 14) + " 장보기에 담기</button>" +
+          "</div></li>";
+      }
+      function selectedIds() { return Object.keys(ui.selected).filter(function (id) { return ui.selected[id]; }); }
+      function renderTidyBar() {
+        var count = selectedIds().length;
+        var emptyCount = db.ingredients.filter(function (i) { return i.quantity <= 0; }).length;
+        var expiredCount = expiredItems().length;
+        return '<div class="tidy-bar" role="region" aria-label="정리하기 도구">' +
+          '<div class="row1"><span class="grow" style="font-size:0.9rem;font-weight:900">' +
+            (count ? count + "개 골랐어요" : "치울 재료를 골라주세요") + "</span>" +
+            '<button type="button" class="btn btn-outline btn-sm" data-action="exit-tidy">완료</button>' +
+            '<button type="button" class="btn btn-red btn-sm" data-action="tidy-delete"' + (count ? "" : " disabled") + ">" + icon("trash", 14) + " 선택 삭제</button></div>" +
+          '<div class="row2">' +
+            (emptyCount ? '<button type="button" class="fchip" data-action="tidy-pick-empty">다 먹은 재료 ' + emptyCount + "개 고르기</button>" : "") +
+            (expiredCount ? '<button type="button" class="fchip" data-action="tidy-pick-expired">기한 지난 재료 ' + expiredCount + "개 고르기</button>" : "") +
+            '<button type="button" class="fchip" data-action="tidy-pick-visible">보이는 것 모두 고르기</button>' +
+            (count ? '<button type="button" class="fchip" data-action="tidy-clear">선택 풀기</button>' : "") +
+          "</div></div>";
+      }
+
+      /* ---------- expiry ---------- */
+      function renderExpiry() {
+        var withDate = db.ingredients.filter(function (i) { return i.expiryDate; })
+          .sort(function (a, b) { return daysLeft(a.expiryDate) - daysLeft(b.expiryDate); });
+        var noDate = db.ingredients.filter(function (i) { return !i.expiryDate; });
+        var groups = [
+          { title: "기한이 지났어요", bg: "var(--red-soft)", fg: "var(--red)", items: withDate.filter(function (i) { return daysLeft(i.expiryDate) < 0; }) },
+          { title: "오늘·내일까지", bg: "var(--red-soft)", fg: "var(--red)", items: withDate.filter(function (i) { var d = daysLeft(i.expiryDate); return d >= 0 && d <= 1; }) },
+          { title: "7일 안에 먹어야 해요", bg: "var(--amber-soft)", fg: "var(--amber)", items: withDate.filter(function (i) { var d = daysLeft(i.expiryDate); return d >= 2 && d <= 7; }) },
+          { title: "아직 여유 있어요", bg: "var(--mint-soft)", fg: "var(--mint)", items: withDate.filter(function (i) { return daysLeft(i.expiryDate) > 7; }) }
+        ];
+        var html = '<div class="anim-pop"><section class="section" style="margin-top:1.25rem">' +
+          sectionHead("유통기한", "날짜가 가까운 순서대로 모았어요",
+            '<button type="button" class="text-btn" data-action="add-ingredient">' + icon("plus", 13) + " 재료 추가</button>");
+        if (db.ingredients.length === 0) {
+          html += '<div class="empty-note"><span class="ic" style="background:var(--sky-soft);color:var(--sky)">' + icon("calendar", 20) + "</span>" +
+            '<div><p class="t">아직 재료가 없어요</p><p class="s">재료를 추가하고 유통기한을 넣으면 여기에 임박 순으로 모여요.</p></div></div>';
+        }
+        groups.forEach(function (group) {
+          if (!group.items.length) return;
+          html += '<div class="group-title"><span class="pill" style="background:' + group.bg + ";color:" + group.fg + '">' + group.items.length + "개</span>" +
+            '<h3 class="font-display">' + group.title + "</h3></div>" +
+            '<ul class="stack">' + group.items.map(function (item) {
+              return '<li class="ing-card"><div class="ing-top">' + stamp(item.category) +
+                '<span class="grow"><span class="name" style="display:block">' + esc(item.name) + "</span>" +
+                '<span class="meta">' + formatQty(item.quantity) + esc(item.unit) + " · " + formatDateKo(item.expiryDate) + "까지 " + storageChip(item.storage) + "</span></span>" +
+                ddayPill(item) + "</div>" +
+                '<div class="ing-actions">' +
+                  '<button type="button" class="btn btn-soft" data-action="ing-to-shopping" data-id="' + item.id + '">' + icon("basket", 14) + " 장보기에 담기</button>" +
+                  '<button type="button" class="btn btn-outline" data-action="edit-ingredient" data-id="' + item.id + '">' + icon("pencil", 14) + " 수정</button>" +
+                "</div></li>";
+            }).join("") + "</ul>";
+        });
+        if (noDate.length) {
+          html += '<div class="group-title"><span class="pill" style="background:var(--sky-soft);color:var(--sky)">' + noDate.length + '개</span>' +
+            '<h3 class="font-display">유통기한 날짜가 없어요</h3></div>' +
+            '<p class="form-note" style="margin-bottom:0.65rem">대략 며칠 뒤까지인지 눌러서 적어두면 임박 알림에 쓸 수 있어요.</p>' +
+            '<ul class="stack">' + noDate.map(function (item) {
+              return '<li class="ing-card"><div class="ing-top">' + stamp(item.category) +
+                '<span class="grow"><span class="name" style="display:block">' + esc(item.name) + "</span>" +
+                '<span class="meta">' + formatQty(item.quantity) + esc(item.unit) + " " + storageChip(item.storage) + "</span></span>" +
+                '<button type="button" class="icon-btn" data-action="edit-ingredient" data-id="' + item.id + '" aria-label="' + esc(item.name) + ' 수정">' + icon("pencil", 16) + "</button></div>" +
+                '<div class="quick-days" role="group" aria-label="' + esc(item.name) + ' 유통기한 빠르게 적기">' +
+                [3, 7, 14, 30].map(function (days) {
+                  return '<button type="button" data-action="quick-expiry" data-id="' + item.id + '" data-days="' + days + '" aria-label="' + esc(item.name) + " 유통기한 " + days + '일 뒤로 적기">' + days + "일 뒤</button>";
+                }).join("") + "</div></li>";
+            }).join("") + "</ul>";
+        }
+        return html + "</section></div>";
+      }
+
+      /* ---------- shopping ---------- */
+      function shoppingRow(item) {
+        var done = item.isDone;
+        return '<li class="list-row">' +
+          '<button type="button" class="check' + (done ? " done" : "") + '" data-action="toggle-shopping" data-id="' + item.id + '" aria-label="' + esc(item.name) + (done ? " 아직 안 산 것으로 표시" : " 샀어요로 표시") + '" aria-pressed="' + done + '">' + icon("check", 15) + "</button>" +
+          '<span class="grow"><span style="display:block;font-size:0.95rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" class="' + (done ? "strike" : "") + '">' + esc(item.name) +
+            (item.priority === "high" && !done ? '<span class="important">중요</span>' : "") + "</span>" +
+            '<span class="meta">' + esc(item.category) + (item.memo ? " · " + esc(item.memo) : "") + "</span></span>" +
+          '<span style="font-size:0.875rem;font-weight:700;color:var(--dim)">' + formatQty(item.quantity) + esc(item.unit) + "</span>" +
+          (done ? '<button type="button" class="btn btn-soft btn-sm move-btn" data-action="move-one" data-id="' + item.id + '">' + icon("fridge", 13) + " 냉장고에 넣기</button>" : "") +
+          '<button type="button" class="icon-btn" data-action="edit-shopping" data-id="' + item.id + '" aria-label="' + esc(item.name) + ' 수정">' + icon("pencil", 15) + "</button>" +
+          '<button type="button" class="icon-btn" data-action="delete-shopping" data-id="' + item.id + '" aria-label="' + esc(item.name) + ' 삭제">' + icon("trash", 15) + "</button>" +
+        "</li>";
+      }
+      function renderShopping() {
+        var left = shoppingLeft(), done = shoppingDone();
+        var total = db.shopping.length;
+        var progress = total ? Math.round((done.length / total) * 100) : 0;
+        var sortedLeft = left.slice().sort(function (a, b) {
+          return (a.priority === "high" ? 0 : 1) - (b.priority === "high" ? 0 : 1) || String(a.createdAt).localeCompare(String(b.createdAt));
+        });
+        var html = '<div class="anim-pop"><section class="section" style="margin-top:1.25rem">' +
+          sectionHead("장보기", total ? "산 것 " + done.length + " / 전체 " + total + "개" : "살 것을 미리 담아두세요",
+            '<button type="button" class="text-btn" data-action="add-shopping">' + icon("plus", 13) + " 자세히 추가</button>");
+        if (total) {
+          html += '<div class="progress-wrap" aria-label="장보기 진행률 ' + progress + '%">' +
+            '<div style="display:flex;justify-content:space-between;font-size:0.8rem;font-weight:900;color:var(--dim)"><span>장보기 진행률</span><span>' + progress + "%</span></div>" +
+            '<span class="bar" aria-hidden="true"><i style="width:' + progress + '%;background:var(--mint)"></i></span></div>';
+        }
+        html += '<form class="quick-add" id="quick-shopping-form">' +
+            '<input type="text" id="quick-shopping-input" placeholder="살 것을 적고 추가 (예: 우유, 계란)" aria-label="빠르게 장보기 추가" autocomplete="off" />' +
+            '<button type="submit" class="btn btn-accent">' + icon("plus", 16) + " 담기</button></form>" +
+          '<p class="form-note" style="margin-top:0.5rem">쉼표로 나눠 적으면 한 번에 여러 개를 담아요.</p>';
+        if (sortedLeft.length) {
+          html += '<div class="group-title"><h3 class="font-display">아직 살 것</h3><span class="pill" style="background:var(--bg-soft);color:var(--accent-deep)">' + sortedLeft.length + "개</span></div>" +
+            '<ul class="list-card">' + sortedLeft.map(shoppingRow).join("") + "</ul>";
+        } else if (total === 0) {
+          html += '<div class="empty-note" style="margin-top:1rem"><span class="ic" style="background:var(--bg-soft);color:var(--accent-deep)">' + icon("basket", 20) + "</span>" +
+            '<div><p class="t">장바구니가 비어 있어요</p><p class="s">떨어지기 전에 미리 담아두세요.</p></div></div>';
+        } else {
+          html += '<div class="empty-note" style="margin-top:1rem"><span class="ic" style="background:var(--mint-soft);color:var(--mint)">' + icon("check", 20) + "</span>" +
+            '<div><p class="t">다 샀어요</p><p class="s">산 것을 냉장고에 넣어주세요.</p></div></div>';
+        }
+        if (done.length) {
+          html += '<div class="group-title"><h3 class="font-display">산 것</h3><span class="pill" style="background:var(--mint-soft);color:var(--mint)">' + done.length + "개</span>" +
+            '<span class="grow"></span>' +
+            '<button type="button" class="text-btn" data-action="open-move-all">전부 냉장고에 넣기</button>' +
+            '<button type="button" class="text-btn" data-action="clear-done">완료 비우기</button></div>' +
+            '<ul class="list-card">' + done.map(shoppingRow).join("") + "</ul>";
+        }
+        return html + "</section></div>";
+      }
+
+      /* ---------- backup ---------- */
+      function renderBackup() {
+        return '<section class="section card" aria-label="백업과 파일 저장">' +
+          sectionHead("백업 · 파일로 저장", "JSON으로 백업하거나, 이 페이지를 HTML 파일 하나로 저장할 수 있어요") +
+          '<div class="backup-btns">' +
+            '<button type="button" class="btn btn-soft" data-action="export-json">' + icon("download", 16) + " JSON 백업 내보내기</button>" +
+            '<button type="button" class="btn btn-outline" data-action="import-json">' + icon("upload", 16) + " JSON 백업 가져오기</button>" +
+            '<button type="button" class="btn btn-dark" data-action="export-html">' + icon("file", 16) + " HTML 파일 저장</button>" +
+          "</div>" +
+          '<p class="form-note" style="margin-top:0.8rem">가져오기를 하면 지금 목록이 백업 내용으로 바뀌어요. HTML 파일은 재료 데이터 없이 빈 냉장고로 저장돼요.</p>' +
+        "</section>";
+      }
+
+      /* ================= sheets ================= */
+      function openSheet(title, bodyHtml) {
+        document.getElementById("sheet-root").innerHTML =
+          '<div class="overlay" data-action="overlay-close"><div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(title) + '">' +
+            '<div class="sheet-head"><h2 class="font-display">' + esc(title) + "</h2>" +
+            '<button type="button" class="icon-btn" data-action="close-sheet" aria-label="닫기">' + icon("x", 17) + "</button></div>" +
+            bodyHtml + "</div></div>";
+        var first = document.querySelector(".sheet input, .sheet textarea, .sheet select");
+        if (first && window.innerWidth > 640) first.focus();
+      }
+      function closeSheet() { document.getElementById("sheet-root").innerHTML = ""; }
+      function optionsHtml(values, current) {
+        return values.map(function (v) {
+          return '<option value="' + esc(v) + '"' + (v === current ? " selected" : "") + ">" + esc(v) + "</option>";
+        }).join("");
+      }
+      function pickRow(name, values, current) {
+        return '<div class="pick-row" role="group" data-pick-group="' + name + '">' + values.map(function (v) {
+          return '<button type="button" class="pick' + (v === current ? " on" : "") + '" data-action="pick" data-group="' + name + '" data-value="' + esc(v) + '" aria-pressed="' + (v === current) + '">' + esc(v) + "</button>";
+        }).join("") + "</div>";
+      }
+      function pickedValue(name, fallback) {
+        var el = document.querySelector('[data-pick-group="' + name + '"] .pick.on');
+        return el ? el.getAttribute("data-value") : fallback;
+      }
+      function expiryQuickChips(inputId) {
+        return '<div class="quick-days" role="group" aria-label="유통기한 빠른 선택">' +
+          [0, 3, 7, 14, 30].map(function (days) {
+            var label = days === 0 ? "오늘" : days + "일 뒤";
+            return '<button type="button" data-action="expiry-chip" data-target="' + inputId + '" data-days="' + days + '">' + label + "</button>";
+          }).join("") +
+          '<button type="button" data-action="expiry-chip" data-target="' + inputId + '" data-days="">날짜 없음</button></div>';
+      }
+
+      function openIngredientForm(item, preset) {
+        var v = item ? {
+          name: item.name, category: item.category, storage: item.storage, quantity: item.quantity,
+          unit: item.unit, expiryDate: item.expiryDate || "", purchasedDate: item.purchasedDate || "", memo: item.memo || ""
+        } : preset ? {
+          name: preset.name, category: preset.category, storage: preset.storage, quantity: preset.quantity,
+          unit: preset.unit, expiryDate: preset.expiryInDays === null ? "" : addDaysStr(todayStr(), preset.expiryInDays),
+          purchasedDate: todayStr(), memo: ""
+        } : {
+          name: "", category: "채소", storage: "냉장", quantity: 1, unit: "개",
+          expiryDate: "", purchasedDate: todayStr(), memo: ""
+        };
+        var unitValues = UNITS.indexOf(v.unit) !== -1 ? UNITS : [v.unit].concat(UNITS);
+        openSheet(item ? "재료 수정" : "재료 추가",
+          '<form id="ingredient-form" data-id="' + (item ? item.id : "") + '">' +
+            '<label class="field"><span class="flab">재료 이름</span>' +
+              '<input type="text" name="name" required maxlength="60" placeholder="예: 우유" value="' + esc(v.name) + '" autocomplete="off" /></label>' +
+            '<div class="grid2">' +
+              '<label class="field"><span class="flab">분류</span><select name="category">' + optionsHtml(CATEGORIES, v.category) + "</select></label>" +
+              '<div class="field"><span class="flab">보관 장소</span>' + pickRow("storage", STORAGES, v.storage) + "</div>" +
+            "</div>" +
+            '<div class="grid2">' +
+              '<label class="field"><span class="flab">수량</span><input type="number" name="quantity" min="0" step="any" value="' + v.quantity + '" /></label>' +
+              '<label class="field"><span class="flab">단위</span><select name="unit">' + optionsHtml(unitValues, v.unit) + "</select></label>" +
+            "</div>" +
+            '<div class="grid2">' +
+              '<label class="field"><span class="flab">유통기한</span><input type="date" name="expiryDate" id="ing-expiry" aria-label="유통기한 날짜" value="' + esc(v.expiryDate) + '" /></label>' +
+              '<label class="field"><span class="flab">구매일</span><input type="date" name="purchasedDate" aria-label="구매일 날짜" value="' + esc(v.purchasedDate) + '" /></label>' +
+            "</div>" + expiryQuickChips("ing-expiry") +
+            '<label class="field" style="margin-top:0.9rem"><span class="flab">메모 (선택)</span>' +
+              '<input type="text" name="memo" maxlength="120" placeholder="예: 개봉함, 반만 남음" value="' + esc(v.memo) + '" autocomplete="off" /></label>' +
+            '<div class="sheet-foot">' +
+              '<button type="button" class="btn btn-outline" data-action="close-sheet">취소</button>' +
+              '<button type="submit" class="btn btn-accent">' + (item ? "고치기" : "냉장고에 넣기") + "</button>" +
+            "</div></form>");
+        var nameInput = document.querySelector('#ingredient-form [name="name"]');
+        if (nameInput && !item && !preset) {
+          nameInput.addEventListener("change", function () {
+            var guess = guessIngredient(nameInput.value);
+            var form = document.getElementById("ingredient-form");
+            form.querySelector('[name="category"]').value = guess.category;
+            form.querySelector('[name="unit"]').value = guess.unit;
+            document.querySelectorAll('[data-pick-group="storage"] .pick').forEach(function (b) {
+              var on = b.getAttribute("data-value") === guess.storage;
+              b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+            });
+            var expiry = document.getElementById("ing-expiry");
+            if (!expiry.value && guess.expiryInDays !== null) expiry.value = addDaysStr(todayStr(), guess.expiryInDays);
+          });
+        }
+      }
+      function openShoppingForm(item) {
+        var v = item ? { name: item.name, category: item.category, quantity: item.quantity, unit: item.unit, memo: item.memo || "", priority: item.priority || "normal" }
+          : { name: "", category: "채소", quantity: 1, unit: "개", memo: "", priority: "normal" };
+        var unitValues = UNITS.indexOf(v.unit) !== -1 ? UNITS : [v.unit].concat(UNITS);
+        openSheet(item ? "장보기 수정" : "장보기 추가",
+          '<form id="shopping-form" data-id="' + (item ? item.id : "") + '">' +
+            '<label class="field"><span class="flab">살 것</span>' +
+              '<input type="text" name="name" required maxlength="60" placeholder="예: 계란" value="' + esc(v.name) + '" autocomplete="off" /></label>' +
+            '<div class="grid3">' +
+              '<label class="field"><span class="flab">분류</span><select name="category">' + optionsHtml(CATEGORIES, v.category) + "</select></label>" +
+              '<label class="field"><span class="flab">수량</span><input type="number" name="quantity" min="0" step="any" value="' + v.quantity + '" /></label>' +
+              '<label class="field"><span class="flab">단위</span><select name="unit">' + optionsHtml(unitValues, v.unit) + "</select></label>" +
+            "</div>" +
+            '<div class="field"><span class="flab">중요도</span>' +
+              '<div class="pick-row" role="group" data-pick-group="priority">' +
+                '<button type="button" class="pick' + (v.priority !== "high" ? " on" : "") + '" data-action="pick" data-group="priority" data-value="normal" aria-pressed="' + (v.priority !== "high") + '">보통</button>' +
+                '<button type="button" class="pick' + (v.priority === "high" ? " on" : "") + '" data-action="pick" data-group="priority" data-value="high" aria-pressed="' + (v.priority === "high") + '">중요</button>' +
+              "</div></div>" +
+            '<label class="field"><span class="flab">메모 (선택)</span>' +
+              '<input type="text" name="memo" maxlength="120" placeholder="예: 세일하면 2개" value="' + esc(v.memo) + '" autocomplete="off" /></label>' +
+            '<div class="sheet-foot">' +
+              '<button type="button" class="btn btn-outline" data-action="close-sheet">취소</button>' +
+              '<button type="submit" class="btn btn-accent">' + (item ? "고치기" : "장보기에 담기") + "</button>" +
+            "</div></form>");
+      }
+      function openMoveOne(item) {
+        var guess = guessIngredient(item.name);
+        openSheet("냉장고에 넣기",
+          '<form id="move-one-form" data-id="' + item.id + '">' +
+            '<p class="form-note" style="margin-bottom:1rem"><strong style="color:var(--text)">' + esc(item.name) + "</strong> " + formatQty(item.quantity) + esc(item.unit) + josa(item.name, "을", "를") + " 어디에 넣을까요?</p>" +
+            '<div class="field"><span class="flab">보관 장소</span>' + pickRow("move-storage", STORAGES, guess.storage) + "</div>" +
+            '<label class="field"><span class="flab">유통기한 (선택)</span>' +
+              '<input type="date" name="expiryDate" id="move-expiry" aria-label="유통기한 날짜" value="' + (guess.expiryInDays === null ? "" : addDaysStr(todayStr(), guess.expiryInDays)) + '" /></label>' +
+            expiryQuickChips("move-expiry") +
+            '<div class="sheet-foot">' +
+              '<button type="button" class="btn btn-outline" data-action="close-sheet">취소</button>' +
+              '<button type="submit" class="btn btn-accent">냉장고에 넣기</button>' +
+            "</div></form>");
+      }
+      function openMoveAll() {
+        var done = shoppingDone();
+        if (!done.length) { showToast("산 것이 아직 없어요"); return; }
+        openSheet("산 것 전부 냉장고에 넣기",
+          '<form id="move-all-form">' +
+            '<p class="form-note" style="margin-bottom:1rem">보관 장소와 유통기한은 재료 이름을 보고 미리 채웠어요. 다르면 바꿔주세요.</p>' +
+            '<div class="preview-list" style="max-height:none">' + done.map(function (item) {
+              var guess = guessIngredient(item.name);
+              return '<div class="preview-row" style="flex-wrap:wrap">' + stamp(item.category, 34) +
+                '<span class="grow" style="font-weight:700">' + esc(item.name) + ' <span style="color:var(--dim);font-weight:500">' + formatQty(item.quantity) + esc(item.unit) + "</span></span>" +
+                '<select data-move-storage="' + item.id + '" aria-label="' + esc(item.name) + ' 보관 장소" style="border-radius:999px;border:1px solid var(--border);background:var(--input-bg);padding:0.4rem 0.7rem;font-weight:700">' + optionsHtml(STORAGES, guess.storage) + "</select>" +
+                '<select data-move-expiry="' + item.id + '" aria-label="' + esc(item.name) + ' 유통기한" style="border-radius:999px;border:1px solid var(--border);background:var(--input-bg);padding:0.4rem 0.7rem;font-weight:700">' +
+                  '<option value="auto"' + (guess.expiryInDays !== null ? " selected" : "") + ">유통기한 자동</option>" +
+                  '<option value=""' + (guess.expiryInDays === null ? " selected" : "") + ">날짜 없음</option>" +
+                  [3, 7, 14, 30].map(function (d) { return '<option value="' + d + '">' + d + "일 뒤</option>"; }).join("") +
+                "</select></div>";
+            }).join("") + "</div>" +
+            '<div class="sheet-foot">' +
+              '<button type="button" class="btn btn-outline" data-action="close-sheet">취소</button>' +
+              '<button type="submit" class="btn btn-accent">' + done.length + "개 전부 넣기</button>" +
+            "</div></form>");
+      }
+      function openBulkAdd() {
+        openSheet("여러 재료 한 번에 넣기",
+          '<form id="bulk-form">' +
+            '<label class="field"><span class="flab">재료를 한 줄에 하나씩 적어주세요</span>' +
+              '<textarea id="bulk-text" placeholder="우유 1팩&#10;계란 1판&#10;대파&#10;두부 2모&#10;닭가슴살 x2" aria-label="재료 목록"></textarea></label>' +
+            '<p class="form-note">분류·보관 장소·유통기한은 재료 이름을 보고 알아서 채워요. 넣은 뒤 카드에서 고칠 수 있어요.</p>' +
+            '<div id="bulk-preview"></div>' +
+            '<div class="field" style="margin-top:0.9rem"><span class="flab">유통기한 한 번에 적기 (선택)</span>' +
+              '<div class="pick-row" role="group" data-pick-group="bulk-expiry">' +
+                '<button type="button" class="pick on" data-action="pick" data-group="bulk-expiry" data-value="auto" aria-pressed="true">재료마다 자동</button>' +
+                '<button type="button" class="pick" data-action="pick" data-group="bulk-expiry" data-value="" aria-pressed="false">날짜 없음</button>' +
+                [3, 7, 14, 30].map(function (d) {
+                  return '<button type="button" class="pick" data-action="pick" data-group="bulk-expiry" data-value="' + d + '" aria-pressed="false">모두 ' + d + "일 뒤</button>";
+                }).join("") +
+              "</div></div>" +
+            '<div class="sheet-foot">' +
+              '<button type="button" class="btn btn-outline" data-action="close-sheet">취소</button>' +
+              '<button type="submit" class="btn btn-accent" id="bulk-submit" disabled>재료를 적어주세요</button>' +
+            "</div></form>");
+        var textarea = document.getElementById("bulk-text");
+        textarea.addEventListener("input", updateBulkPreview);
+        updateBulkPreview();
+      }
+      function updateBulkPreview() {
+        var textarea = document.getElementById("bulk-text");
+        var preview = document.getElementById("bulk-preview");
+        var submit = document.getElementById("bulk-submit");
+        if (!textarea || !preview || !submit) return;
+        var parsed = parseIngredientLines(textarea.value);
+        if (!parsed.length) { preview.innerHTML = ""; submit.disabled = true; submit.textContent = "재료를 적어주세요"; return; }
+        submit.disabled = false;
+        submit.textContent = "재료 " + parsed.length + "개 넣기";
+        preview.innerHTML = '<p class="flab" style="font-size:0.78rem;font-weight:900;color:var(--dim);margin-top:0.9rem">이렇게 들어가요</p>' +
+          '<ul class="preview-list">' + parsed.map(function (item) {
+            return '<li class="preview-row">' + stamp(item.category, 34) +
+              '<span class="grow" style="font-weight:700">' + esc(item.name) + ' <span style="color:var(--dim);font-weight:500">' + formatQty(item.quantity) + esc(item.unit) + "</span></span>" +
+              storageChip(item.storage) +
+              '<span style="font-size:0.75rem;font-weight:700;color:var(--dim)">' + (item.expiryInDays === null ? "유통기한 없음" : "유통기한 약 " + item.expiryInDays + "일 뒤") + "</span></li>";
+          }).join("") + "</ul>";
+      }
+      function openMerge() {
+        var groups = duplicateGroups();
+        if (!groups.length) { showToast("중복된 재료가 없어요"); return; }
+        openSheet("중복 재료 합치기",
+          '<p class="form-note" style="margin-bottom:1rem">같은 재료가 여러 개로 나뉘어 있어요. 합치면 수량은 더해지고, 유통기한은 가장 빠른 날짜로 맞춰요.</p>' +
+          '<ul class="stack">' + groups.map(function (group, gi) {
+            var first = group[0];
+            var totalQty = group.reduce(function (s, i) { return s + i.quantity; }, 0);
+            return '<li class="preview-row" style="flex-wrap:wrap">' + stamp(first.category, 38) +
+              '<span class="grow"><span style="display:block;font-weight:700">' + esc(first.name) + " " + group.length + "개로 나뉨</span>" +
+              '<span class="meta">' + group.map(function (i) { return formatQty(i.quantity) + esc(i.unit) + (i.expiryDate ? " (" + formatDateKo(i.expiryDate) + "까지)" : ""); }).join(" · ") +
+              " → 합치면 " + formatQty(totalQty) + esc(first.unit) + "</span></span>" +
+              '<button type="button" class="btn btn-accent btn-sm" data-action="merge-group" data-idx="' + gi + '" aria-label="' + esc(first.name) + ' 하나로 합치기">합치기</button></li>';
+          }).join("") + "</ul>" +
+          '<div class="sheet-foot">' +
+            '<button type="button" class="btn btn-outline" data-action="close-sheet">닫기</button>' +
+            '<button type="button" class="btn btn-dark" data-action="merge-all">' + groups.length + "묶음 모두 합치기</button>" +
+          "</div>");
+      }
+      function openConfirm(title, bodyHtml, confirmLabel, confirmAction) {
+        openSheet(title,
+          '<p class="form-note" style="font-size:0.875rem">' + bodyHtml + "</p>" +
+          '<div class="sheet-foot">' +
+            '<button type="button" class="btn btn-outline" data-action="close-sheet">취소</button>' +
+            '<button type="button" class="btn btn-red" data-action="' + confirmAction + '">' + confirmLabel + "</button>" +
+          "</div>");
+      }
+
+      /* ================= mutations ================= */
+      function addIngredient(values) {
+        db.ingredients.push({
+          id: uid(), name: values.name, category: values.category, storage: values.storage,
+          quantity: values.quantity, unit: values.unit, expiryDate: values.expiryDate || null,
+          purchasedDate: values.purchasedDate || null, memo: values.memo || "",
+          createdAt: new Date().toISOString()
+        });
+      }
+      function addShoppingNames(names) {
+        var added = 0;
+        names.forEach(function (raw) {
+          var name = String(raw).trim().slice(0, 60);
+          if (!name) return;
+          var existing = db.shopping.filter(function (s) { return !s.isDone && normalizeName(s.name) === normalizeName(name); })[0];
+          if (existing) { existing.quantity += 1; }
+          else {
+            var guess = guessIngredient(name);
+            db.shopping.push({
+              id: uid(), name: name, category: guess.category, quantity: 1, unit: guess.unit,
+              memo: "", priority: "normal", isDone: false, createdAt: new Date().toISOString()
+            });
+          }
+          added++;
+        });
+        return added;
+      }
+      function moveShoppingToFridge(item, storage, expiryDate) {
+        addIngredient({
+          name: item.name, category: item.category, storage: storage, quantity: item.quantity,
+          unit: item.unit, expiryDate: expiryDate, purchasedDate: todayStr(), memo: item.memo || ""
+        });
+        db.shopping = db.shopping.filter(function (s) { return s.id !== item.id; });
+      }
+      function mergeGroup(group) {
+        var sorted = group.slice().sort(function (a, b) {
+          var da = daysLeft(a.expiryDate), dbd = daysLeft(b.expiryDate);
+          return (da === null ? 9999 : da) - (dbd === null ? 9999 : dbd);
+        });
+        var keep = sorted[0];
+        keep.quantity = group.reduce(function (s, i) { return s + i.quantity; }, 0);
+        var ids = group.filter(function (i) { return i.id !== keep.id; }).map(function (i) { return i.id; });
+        db.ingredients = db.ingredients.filter(function (i) { return ids.indexOf(i.id) === -1; });
+        return keep;
+      }
+      function commit(message) {
+        saveDb();
+        render();
+        if (message) showToast(message);
+      }
+
+      /* ================= backup / export ================= */
+      function downloadBlob(blob, filename) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      }
+      function exportJson() {
+        var payload = { app: "bin-naengjanggo", version: 1, exportedAt: new Date().toISOString(), ingredients: db.ingredients, shopping: db.shopping };
+        downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), "naengjanggo-backup-" + todayStr() + ".json");
+        showToast("JSON 백업을 저장했어요");
+      }
+      var pendingImport = null;
+      function sanitizeImport(parsed) {
+        if (!parsed || !Array.isArray(parsed.ingredients) || !Array.isArray(parsed.shopping)) return null;
+        function cleanIngredient(i) {
+          if (!i || typeof i.name !== "string" || !i.name.trim()) return null;
+          return {
+            id: typeof i.id === "string" && i.id ? i.id : uid(),
+            name: i.name.trim().slice(0, 60),
+            category: CATEGORIES.indexOf(i.category) !== -1 ? i.category : "기타",
+            storage: STORAGES.indexOf(i.storage) !== -1 ? i.storage : "냉장",
+            quantity: typeof i.quantity === "number" && i.quantity >= 0 ? i.quantity : 1,
+            unit: typeof i.unit === "string" && i.unit ? i.unit.slice(0, 10) : "개",
+            expiryDate: typeof i.expiryDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(i.expiryDate) ? i.expiryDate : null,
+            purchasedDate: typeof i.purchasedDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(i.purchasedDate) ? i.purchasedDate : null,
+            memo: typeof i.memo === "string" ? i.memo.slice(0, 120) : "",
+            createdAt: typeof i.createdAt === "string" ? i.createdAt : new Date().toISOString()
+          };
+        }
+        function cleanShopping(s) {
+          if (!s || typeof s.name !== "string" || !s.name.trim()) return null;
+          return {
+            id: typeof s.id === "string" && s.id ? s.id : uid(),
+            name: s.name.trim().slice(0, 60),
+            category: CATEGORIES.indexOf(s.category) !== -1 ? s.category : "기타",
+            quantity: typeof s.quantity === "number" && s.quantity >= 0 ? s.quantity : 1,
+            unit: typeof s.unit === "string" && s.unit ? s.unit.slice(0, 10) : "개",
+            memo: typeof s.memo === "string" ? s.memo.slice(0, 120) : "",
+            priority: s.priority === "high" ? "high" : "normal",
+            isDone: !!s.isDone,
+            createdAt: typeof s.createdAt === "string" ? s.createdAt : new Date().toISOString()
+          };
+        }
+        return {
+          ingredients: parsed.ingredients.map(cleanIngredient).filter(Boolean),
+          shopping: parsed.shopping.map(cleanShopping).filter(Boolean)
+        };
+      }
+      function exportHtml() {
+        var clone = document.documentElement.cloneNode(true);
+        var root = clone.querySelector("#root");
+        if (root) root.innerHTML = '<p style="padding:4rem 1rem;text-align:center;font-size:0.875rem;color:#9a7280">냉장고 문 여는 중…</p>';
+        var sheet = clone.querySelector("#sheet-root"); if (sheet) sheet.innerHTML = "";
+        var toast = clone.querySelector("#toast-root"); if (toast) toast.innerHTML = "";
+        var html = "<!doctype html>\n" + clone.outerHTML;
+        downloadBlob(new Blob([html], { type: "text/html;charset=utf-8" }), "bin-naengjanggo.html");
+        showToast("빈 냉장고 HTML 파일을 저장했어요");
+      }
+
+      /* ================= events ================= */
+      var pendingDelete = null;
+      document.addEventListener("click", function (event) {
+        var overlay = event.target.classList && event.target.classList.contains("overlay") ? event.target : null;
+        if (overlay) { closeSheet(); return; }
+        var el = event.target.closest ? event.target.closest("[data-action]") : null;
+        if (!el) return;
+        var action = el.getAttribute("data-action");
+        var id = el.getAttribute("data-id");
+        if (action === "goto-tab") {
+          ui.tab = el.getAttribute("data-tab");
+          if (ui.tab !== "ingredients") { ui.tidyMode = false; ui.selected = {}; }
+          render();
+        } else if (action === "goto-expiry") { ui.tab = "expiry"; render(); }
+        else if (action === "goto-shopping") { ui.tab = "shopping"; render(); }
+        else if (action === "open-storage") {
+          ui.storageFilter = el.getAttribute("data-storage"); ui.tab = "ingredients"; render();
+        } else if (action === "add-ingredient") openIngredientForm(null, null);
+        else if (action === "add-shopping") { ui.tab = "shopping"; render(); openShoppingForm(null); }
+        else if (action === "preset") openIngredientForm(null, QUICK_PRESETS[Number(el.getAttribute("data-idx"))]);
+        else if (action === "edit-ingredient") { var ing = findIngredient(id); if (ing) openIngredientForm(ing, null); }
+        else if (action === "edit-shopping") { var shop = findShopping(id); if (shop) openShoppingForm(shop); }
+        else if (action === "delete-ingredient" || action === "delete-shopping") {
+          var target = action === "delete-ingredient" ? findIngredient(id) : findShopping(id);
+          if (!target) return;
+          pendingDelete = { kind: action === "delete-ingredient" ? "ingredient" : "shopping", id: id, name: target.name };
+          openConfirm("정말 지울까요?",
+            "<strong style=\"color:var(--text)\">" + esc(target.name) + "</strong>" + josa(target.name, "을", "를") + " " +
+            (pendingDelete.kind === "ingredient" ? "재료" : "장보기") + " 목록에서 지워요.",
+            "지우기", "confirm-delete");
+        } else if (action === "confirm-delete") {
+          if (!pendingDelete) return;
+          if (pendingDelete.kind === "ingredient") db.ingredients = db.ingredients.filter(function (i) { return i.id !== pendingDelete.id; });
+          else db.shopping = db.shopping.filter(function (s) { return s.id !== pendingDelete.id; });
+          var name = pendingDelete.name; pendingDelete = null; closeSheet();
+          commit(name + josa(name, "을", "를") + " 지웠어요");
+        } else if (action === "qty-plus" || action === "qty-minus") {
+          var item = findIngredient(id); if (!item) return;
+          item.quantity = Math.max(0, Math.round((item.quantity + (action === "qty-plus" ? 1 : -1)) * 100) / 100);
+          commit(item.quantity === 0 ? item.name + josa(item.name, "을", "를") + " 다 먹었어요" : null);
+        } else if (action === "ing-to-shopping") {
+          var src = findIngredient(id); if (!src) return;
+          var existing = db.shopping.filter(function (s) { return !s.isDone && normalizeName(s.name) === normalizeName(src.name); })[0];
+          if (existing) { existing.quantity += 1; commit("장보기 목록의 " + src.name + " 수량을 늘렸어요"); }
+          else {
+            db.shopping.push({ id: uid(), name: src.name, category: src.category, quantity: 1, unit: src.unit, memo: "", priority: "normal", isDone: false, createdAt: new Date().toISOString() });
+            commit(src.name + josa(src.name, "을", "를") + " 장보기에 담았어요");
+          }
+        } else if (action === "toggle-shopping") {
+          var sItem = findShopping(id); if (!sItem) return;
+          sItem.isDone = !sItem.isDone;
+          commit(sItem.isDone ? sItem.name + josa(sItem.name, "을", "를") + " 샀어요" : null);
+        } else if (action === "clear-done") {
+          db.shopping = db.shopping.filter(function (s) { return !s.isDone; });
+          commit("완료한 장보기를 비웠어요");
+        } else if (action === "move-one") { var mItem = findShopping(id); if (mItem) openMoveOne(mItem); }
+        else if (action === "open-move-all") openMoveAll();
+        else if (action === "open-bulk") openBulkAdd();
+        else if (action === "open-merge") openMerge();
+        else if (action === "merge-group") {
+          var groups = duplicateGroups();
+          var group = groups[Number(el.getAttribute("data-idx"))];
+          if (!group) return;
+          var kept = mergeGroup(group);
+          saveDb(); render();
+          if (duplicateGroups().length) openMerge(); else closeSheet();
+          showToast(kept.name + josa(kept.name, "을", "를") + " 하나로 합쳤어요");
+        } else if (action === "merge-all") {
+          var all = duplicateGroups();
+          all.forEach(mergeGroup);
+          closeSheet();
+          commit(all.length + "묶음을 모두 합쳤어요");
+        } else if (action === "quick-expiry") {
+          var qItem = findIngredient(id); if (!qItem) return;
+          var days = Number(el.getAttribute("data-days"));
+          qItem.expiryDate = addDaysStr(todayStr(), days);
+          commit(qItem.name + " 유통기한을 " + days + "일 뒤로 적었어요");
+        } else if (action === "suggest-menus") {
+          if (ui.menus !== null) ui.menuRound++;
+          ui.menus = suggestMenus(ui.menuRound);
+          ui.addedMenus = {};
+          render();
+          if (!ui.menus.length) showToast("추천할 재료가 아직 없어요");
+        } else if (action === "menu-add-missing") {
+          var title = el.getAttribute("data-title");
+          var menu = (ui.menus || []).filter(function (m) { return m.title === title; })[0];
+          if (!menu) return;
+          addShoppingNames(menu.missing);
+          ui.addedMenus[title] = true;
+          commit("부족한 재료 " + menu.missing.length + "개를 장보기에 담았어요");
+        } else if (action === "filter-storage") { ui.storageFilter = el.getAttribute("data-value"); render(); }
+        else if (action === "filter-category") { ui.categoryFilter = el.getAttribute("data-value"); render(); }
+        else if (action === "enter-tidy") { ui.tidyMode = true; ui.selected = {}; render(); }
+        else if (action === "exit-tidy") { ui.tidyMode = false; ui.selected = {}; render(); }
+        else if (action === "tidy-expired" || action === "tidy-empty") {
+          var picks = action === "tidy-expired" ? expiredItems() : db.ingredients.filter(function (i) { return i.quantity <= 0; });
+          ui.tab = "ingredients"; ui.tidyMode = true; ui.selected = {};
+          picks.forEach(function (i) { ui.selected[i.id] = true; });
+          render();
+        } else if (action === "toggle-select") {
+          ui.selected[id] = !ui.selected[id];
+          render();
+        } else if (action === "tidy-pick-empty") {
+          db.ingredients.filter(function (i) { return i.quantity <= 0; }).forEach(function (i) { ui.selected[i.id] = true; });
+          render();
+        } else if (action === "tidy-pick-expired") {
+          expiredItems().forEach(function (i) { ui.selected[i.id] = true; });
+          render();
+        } else if (action === "tidy-pick-visible") {
+          filteredIngredients().forEach(function (i) { ui.selected[i.id] = true; });
+          render();
+        } else if (action === "tidy-clear") { ui.selected = {}; render(); }
+        else if (action === "tidy-delete") {
+          var count = selectedIds().length;
+          if (!count) return;
+          openConfirm("선택한 재료를 지울까요?",
+            "고른 재료 <strong style=\"color:var(--text)\">" + count + "개</strong>를 목록에서 지워요. 되돌릴 수 없어요.",
+            count + "개 지우기", "confirm-tidy-delete");
+        } else if (action === "confirm-tidy-delete") {
+          var ids = selectedIds();
+          db.ingredients = db.ingredients.filter(function (i) { return ids.indexOf(i.id) === -1; });
+          ui.selected = {}; ui.tidyMode = false; closeSheet();
+          commit("재료 " + ids.length + "개를 정리했어요");
+        } else if (action === "pick") {
+          var groupName = el.getAttribute("data-group");
+          document.querySelectorAll('[data-pick-group="' + groupName + '"] .pick').forEach(function (b) {
+            var on = b === el;
+            b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+          });
+        } else if (action === "expiry-chip") {
+          var input = document.getElementById(el.getAttribute("data-target"));
+          if (!input) return;
+          var d = el.getAttribute("data-days");
+          input.value = d === "" ? "" : addDaysStr(todayStr(), Number(d));
+        } else if (action === "close-sheet") closeSheet();
+        else if (action === "export-json") exportJson();
+        else if (action === "import-json") document.getElementById("import-file").click();
+        else if (action === "confirm-import") {
+          if (!pendingImport) return;
+          db = pendingImport; pendingImport = null;
+          ui.menus = null; ui.selected = {}; ui.tidyMode = false; closeSheet();
+          commit("백업을 가져왔어요. 재료 " + db.ingredients.length + "개, 장보기 " + db.shopping.length + "개예요");
+        } else if (action === "export-html") exportHtml();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") closeSheet();
+      });
+      document.addEventListener("input", function (event) {
+        if (event.target.id === "ing-search") {
+          ui.search = event.target.value;
+          var list = document.getElementById("ing-list");
+          if (list) list.innerHTML = renderIngredientList();
+        }
+      });
+      document.addEventListener("change", function (event) {
+        if (event.target.id === "ing-sort") { ui.sort = event.target.value; render(); }
+        if (event.target.id === "import-file") {
+          var file = event.target.files && event.target.files[0];
+          event.target.value = "";
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            try {
+              var cleaned = sanitizeImport(JSON.parse(String(reader.result)));
+              if (!cleaned) { showToast("냉장고 백업 파일이 아닌 것 같아요"); return; }
+              pendingImport = cleaned;
+              openConfirm("백업을 가져올까요?",
+                "지금 목록이 백업 내용으로 바뀌어요.<br/>백업에는 재료 <strong style=\"color:var(--text)\">" + cleaned.ingredients.length + "개</strong>, 장보기 <strong style=\"color:var(--text)\">" + cleaned.shopping.length + "개</strong>가 들어 있어요.",
+                "가져오기", "confirm-import");
+            } catch (e) { showToast("파일을 읽지 못했어요. JSON 백업 파일인지 확인해 주세요"); }
+          };
+          reader.readAsText(file);
+        }
+      });
+      document.addEventListener("submit", function (event) {
+        var form = event.target;
+        if (form.id === "ingredient-form") {
+          event.preventDefault();
+          var fd = new FormData(form);
+          var name = String(fd.get("name") || "").trim().slice(0, 60);
+          if (!name) return;
+          var values = {
+            name: name, category: String(fd.get("category")), storage: pickedValue("storage", "냉장"),
+            quantity: Math.max(0, Number(fd.get("quantity")) || 0), unit: String(fd.get("unit")),
+            expiryDate: String(fd.get("expiryDate") || "") || null,
+            purchasedDate: String(fd.get("purchasedDate") || "") || null,
+            memo: String(fd.get("memo") || "").trim().slice(0, 120)
+          };
+          var editId = form.getAttribute("data-id");
+          if (editId) {
+            var item = findIngredient(editId);
+            if (item) Object.assign(item, values);
+            closeSheet(); commit(name + " 정보를 고쳤어요");
+          } else {
+            addIngredient(values);
+            closeSheet(); commit(name + josa(name, "을", "를") + " 냉장고에 넣었어요");
+          }
+        } else if (form.id === "shopping-form") {
+          event.preventDefault();
+          var sfd = new FormData(form);
+          var sName = String(sfd.get("name") || "").trim().slice(0, 60);
+          if (!sName) return;
+          var sValues = {
+            name: sName, category: String(sfd.get("category")),
+            quantity: Math.max(0, Number(sfd.get("quantity")) || 0), unit: String(sfd.get("unit")),
+            memo: String(sfd.get("memo") || "").trim().slice(0, 120),
+            priority: pickedValue("priority", "normal")
+          };
+          var sEditId = form.getAttribute("data-id");
+          if (sEditId) {
+            var sItem = findShopping(sEditId);
+            if (sItem) Object.assign(sItem, sValues);
+            closeSheet(); commit(sName + " 정보를 고쳤어요");
+          } else {
+            db.shopping.push(Object.assign({ id: uid(), isDone: false, createdAt: new Date().toISOString() }, sValues));
+            closeSheet(); commit(sName + josa(sName, "을", "를") + " 장보기에 담았어요");
+          }
+        } else if (form.id === "quick-shopping-form") {
+          event.preventDefault();
+          var input = document.getElementById("quick-shopping-input");
+          var names = input.value.split(/[,，\n]/).map(function (s) { return s.trim(); }).filter(Boolean);
+          if (!names.length) return;
+          var added = addShoppingNames(names);
+          commit(added === 1 ? names[0] + josa(names[0], "을", "를") + " 장보기에 담았어요" : added + "개를 장보기에 담았어요");
+        } else if (form.id === "move-one-form") {
+          event.preventDefault();
+          var mItem = findShopping(form.getAttribute("data-id"));
+          if (!mItem) return;
+          var storage = pickedValue("move-storage", "냉장");
+          var expiry = String(new FormData(form).get("expiryDate") || "") || null;
+          var mName = mItem.name;
+          moveShoppingToFridge(mItem, storage, expiry);
+          closeSheet(); commit(mName + josa(mName, "을", "를") + " " + storage + "에 넣었어요");
+        } else if (form.id === "move-all-form") {
+          event.preventDefault();
+          var done = shoppingDone();
+          done.forEach(function (item) {
+            var storageSel = document.querySelector('[data-move-storage="' + item.id + '"]');
+            var expirySel = document.querySelector('[data-move-expiry="' + item.id + '"]');
+            var guess = guessIngredient(item.name);
+            var expiryDate = null;
+            if (expirySel) {
+              if (expirySel.value === "auto") expiryDate = guess.expiryInDays === null ? null : addDaysStr(todayStr(), guess.expiryInDays);
+              else if (expirySel.value !== "") expiryDate = addDaysStr(todayStr(), Number(expirySel.value));
+            }
+            moveShoppingToFridge(item, storageSel ? storageSel.value : guess.storage, expiryDate);
+          });
+          closeSheet(); commit("산 것 " + done.length + "개를 냉장고에 넣었어요");
+        } else if (form.id === "bulk-form") {
+          event.preventDefault();
+          var parsed = parseIngredientLines(document.getElementById("bulk-text").value);
+          if (!parsed.length) return;
+          var expiryMode = pickedValue("bulk-expiry", "auto");
+          parsed.forEach(function (item) {
+            var expiryDate = expiryMode === "auto"
+              ? (item.expiryInDays === null ? null : addDaysStr(todayStr(), item.expiryInDays))
+              : (expiryMode === "" ? null : addDaysStr(todayStr(), Number(expiryMode)));
+            addIngredient({
+              name: item.name, category: item.category, storage: item.storage, quantity: item.quantity,
+              unit: item.unit, expiryDate: expiryDate, purchasedDate: todayStr(), memo: ""
+            });
+          });
+          closeSheet(); commit("재료 " + parsed.length + "개를 냉장고에 넣었어요");
+        }
+      });
+
+      loadDb();
+      render();
+    </script>
+  </body>
+</html>
