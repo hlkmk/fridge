@@ -34,7 +34,8 @@ let joinParam = (params.get("join") || "").toUpperCase();
 const viewParam = (params.get("view") || "").replace(/[^A-Za-z0-9]/g, "");
 
 /* ---------------- 홈 화면에 추가 (앱처럼 설치) ---------------- */
-let installPrompt = null;
+let installPrompt = window.__fridgeInstallPrompt || null;
+window.addEventListener("fridge-install-ready", () => { installPrompt = window.__fridgeInstallPrompt; });
 const isStandalone = () =>
   ["standalone", "fullscreen", "minimal-ui"].some((m) => window.matchMedia(`(display-mode: ${m})`).matches) ||
   window.navigator.standalone === true;
@@ -63,9 +64,20 @@ function refreshInstallButtons() {
   if (isStandalone()) document.querySelectorAll(".install-btn").forEach((b) => b.remove());
 }
 async function installApp() {
+  installPrompt = installPrompt || window.__fridgeInstallPrompt;
+  if (!installPrompt && "serviceWorker" in navigator) {
+    // 처음 여는 순간에는 크롬이 설치 준비를 아직 못 끝냈을 수 있어서 잠깐 기다려요.
+    app.showToast("설치 준비 중이에요…");
+    await new Promise((res) => {
+      const t = setTimeout(res, 3000);
+      window.addEventListener("fridge-install-ready", () => { clearTimeout(t); res(); }, { once: true });
+    });
+    installPrompt = installPrompt || window.__fridgeInstallPrompt;
+  }
   if (installPrompt) {
     const prompt = installPrompt;
     installPrompt = null;
+    window.__fridgeInstallPrompt = null;
     prompt.prompt();
     try { await prompt.userChoice; } catch (e) { /* ignore */ }
     return;
@@ -81,7 +93,8 @@ async function installApp() {
         <li>크롬 오른쪽 위 <strong>⋮</strong> 메뉴를 눌러요.</li>
         <li><strong>홈 화면에 추가</strong> 또는 <strong>앱 설치</strong>를 눌러요.</li>
         <li><strong>추가</strong>(또는 <strong>설치</strong>)를 누르면 호랑이 아이콘이 생겨요.</li>
-      </ol>`);
+      </ol>
+      <p class="install-note">메뉴에 <strong>앱 설치</strong>가 없고 <strong>홈 화면에 추가</strong>만 보이면, 예전에 만든 바로가기가 있거나 크롬이 아직 준비 중이에요. 홈 화면의 예전 아이콘을 지우고, 이 페이지를 한 번 새로고침한 뒤 다시 눌러 주세요.</p>`);
 }
 
 /* ---------------- 빠른 시작: 마지막으로 본 화면을 기억해 두었다가 바로 보여줘요 ---------------- */

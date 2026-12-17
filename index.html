@@ -8,6 +8,15 @@
     <link rel="icon" type="image/png" sizes="192x192" href="img/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="img/icons/apple-touch-icon.png" />
     <link rel="manifest" href="manifest.webmanifest" />
+    <script>
+      /* 크롬의 "앱 설치" 신호를 가장 먼저 받아 둬요 (늦게 받으면 버튼이 안내만 보여줘요) */
+      window.__fridgeInstallPrompt = null;
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        window.__fridgeInstallPrompt = e;
+        window.dispatchEvent(new Event("fridge-install-ready"));
+      });
+    </script>
     <meta name="theme-color" content="#3fa58a" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -424,6 +433,7 @@
       .fam-bar.view { border-style: dashed; }
       .install-btn { display: inline-flex; align-items: center; gap: 0.3rem; }
       .install-steps { margin: 0.6rem 0 0; padding-left: 1.2rem; list-style: decimal; display: grid; gap: 0.45rem; font-size: 0.9rem; line-height: 1.5; }
+      .install-note { margin: 0.8rem 0 0; font-size: 0.82rem; line-height: 1.5; color: #6b675f; }
       .invite-code { font-family: ui-monospace, Menlo, monospace; font-size: 1.9rem; font-weight: 900; letter-spacing: 0.18em; text-align: center; padding: 0.9rem; border-radius: 16px; background: var(--bg-soft); color: var(--accent-deep); margin-top: 0.5rem; }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
       /* 앱(홈 화면)으로 열면 바로가기 버튼 숨기기 */
