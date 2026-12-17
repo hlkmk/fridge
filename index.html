@@ -354,6 +354,27 @@
       .backup-btns { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.9rem; }
       .backup-btns .btn { flex: 1 1 10rem; }
       .footer-note { margin-top: 2.25rem; text-align: center; font-size: 0.75rem; color: var(--dim); line-height: 1.6; }
+      /* family: login, household, members */
+      .by-line { display: inline-flex !important; align-items: center; gap: 0.25rem; color: var(--accent-deep) !important; font-weight: 700; }
+      .fam-bar {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem;
+        padding: 0.55rem 0.7rem; border-radius: 18px; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow);
+      }
+      .fam-bar .home { font-weight: 900; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.35rem; }
+      .fam-bar .members { display: flex; flex-wrap: wrap; gap: 0.3rem; flex: 1 1 12rem; }
+      .fam-bar .member { font-size: 0.75rem; font-weight: 700; border-radius: 999px; padding: 0.2rem 0.6rem; background: var(--bg-soft); color: var(--dim); }
+      .fam-bar .member.me { background: var(--accent); color: var(--on-accent); }
+      .gate { max-width: 26rem; margin: 3rem auto; padding: 0 1rem; display: grid; gap: 1rem; }
+      .gate .card { padding: 1.4rem 1.25rem; }
+      .gate h1 { font-size: 1.8rem; line-height: 1.2; }
+      .gate p.s { color: var(--dim); font-size: 0.9rem; line-height: 1.55; margin-top: 0.5rem; }
+      .gate input {
+        width: 100%; margin-top: 0.75rem; border-radius: 14px; border: 1px solid var(--border); background: var(--input-bg);
+        padding: 0.6rem 0.8rem; font-size: 1rem;
+      }
+      .gate .btn { width: 100%; margin-top: 0.75rem; justify-content: center; }
+      .gate .err { color: var(--red); font-size: 0.85rem; font-weight: 700; margin-top: 0.5rem; }
+      .invite-code { font-family: ui-monospace, Menlo, monospace; font-size: 1.9rem; font-weight: 900; letter-spacing: 0.18em; text-align: center; padding: 0.9rem; border-radius: 16px; background: var(--bg-soft); color: var(--accent-deep); margin-top: 0.5rem; }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     </style>
   </head>
@@ -568,6 +589,7 @@
         } catch (e) { /* storage unavailable: run in-memory */ }
       }
       function saveDb() {
+        if (typeof window.__fridgeSync === "function") { window.__fridgeSync(db); return; }
         try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); } catch (e) { /* ignore */ }
       }
       var ui = {
@@ -745,6 +767,7 @@
           { id: "shopping", label: "장보기", ic: "basket", badge: shoppingLeft().length }
         ];
         var html = '<main class="wrap' + (ui.tidyMode ? " tidy" : "") + '">' +
+          (typeof window.fridgeFamilyBar === "function" ? window.fridgeFamilyBar() : "") +
           '<section class="hero anim-pop">' + heroArt() +
             '<div class="hero-text">' +
               '<p class="hero-badge">' + icon("heart", 13) + " 우리집 냉장고</p>" +
@@ -771,7 +794,9 @@
           "</nav>" +
           '<div id="tab-body">' + renderTab() + "</div>" +
           renderBackup() +
-          '<p class="footer-note">재료와 장보기 목록은 이 브라우저에만 저장돼요.<br/>다른 기기로 옮길 땐 위의 JSON 백업을 이용해 주세요.</p>' +
+          (typeof window.__fridgeSync === "function"
+            ? '<p class="footer-note">재료와 장보기 목록은 가족 모두에게 실시간으로 공유돼요.</p>'
+            : '<p class="footer-note">재료와 장보기 목록은 이 브라우저에만 저장돼요.<br/>다른 기기로 옮길 땐 위의 JSON 백업을 이용해 주세요.</p>') +
         "</main>";
         if (!ui.tidyMode) {
           html += '<button type="button" class="fab" data-action="' + (ui.tab === "shopping" ? "add-shopping" : "add-ingredient") + '" aria-label="' + (ui.tab === "shopping" ? "장보기 항목 추가" : "재료 추가") + '">' +
@@ -992,6 +1017,12 @@
         }
         return '<ul class="ing-grid">' + rows.map(ingredientCard).join("") + "</ul>";
       }
+      function authorLine(item) {
+        if (!item.addedByName) return "";
+        var text = esc(item.addedByName) + " 넣음";
+        if (item.updatedByName && item.updatedByName !== item.addedByName) text += " · " + esc(item.updatedByName) + " 수정";
+        return '<span class="meta by-line">' + icon("heart", 11) + text + "</span>";
+      }
       function ingredientCard(item) {
         var empty = item.quantity <= 0;
         var selected = !!ui.selected[item.id];
@@ -1004,6 +1035,7 @@
               (item.expiryDate ? "<span>" + formatDateKo(item.expiryDate) + "까지</span>" : "<span>유통기한 날짜 없음</span>") +
             "</span>" +
             (item.memo ? '<span class="meta">' + esc(item.memo) + "</span>" : "") +
+            authorLine(item) +
             (empty ? '<span class="meta" style="color:var(--amber);font-weight:900">다 먹었어요</span>' : "") +
           "</span>" + ddayPill(item) + "</div>";
         if (ui.tidyMode) {
@@ -1101,7 +1133,8 @@
           '<button type="button" class="check' + (done ? " done" : "") + '" data-action="toggle-shopping" data-id="' + item.id + '" aria-label="' + esc(item.name) + (done ? " 아직 안 산 것으로 표시" : " 샀어요로 표시") + '" aria-pressed="' + done + '">' + icon("check", 15) + "</button>" +
           '<span class="grow"><span style="display:block;font-size:0.95rem;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" class="' + (done ? "strike" : "") + '">' + esc(item.name) +
             (item.priority === "high" && !done ? '<span class="important">중요</span>' : "") + "</span>" +
-            '<span class="meta">' + esc(item.category) + (item.memo ? " · " + esc(item.memo) : "") + "</span></span>" +
+            '<span class="meta">' + esc(item.category) + (item.memo ? " · " + esc(item.memo) : "") +
+              (item.addedByName ? " · " + esc(item.addedByName) + " 담음" : "") + "</span></span>" +
           '<span style="font-size:0.875rem;font-weight:700;color:var(--dim)">' + formatQty(item.quantity) + esc(item.unit) + "</span>" +
           (done ? '<button type="button" class="btn btn-soft btn-sm move-btn" data-action="move-one" data-id="' + item.id + '">' + icon("fridge", 13) + " 냉장고에 넣기</button>" : "") +
           '<button type="button" class="icon-btn" data-action="edit-shopping" data-id="' + item.id + '" aria-label="' + esc(item.name) + ' 수정">' + icon("pencil", 15) + "</button>" +
@@ -1150,13 +1183,12 @@
       /* ---------- backup ---------- */
       function renderBackup() {
         return '<section class="section card" aria-label="백업과 파일 저장">' +
-          sectionHead("백업 · 파일로 저장", "JSON으로 백업하거나, 이 페이지를 HTML 파일 하나로 저장할 수 있어요") +
+          sectionHead("백업", "재료와 장보기 목록을 JSON 파일로 백업하거나 되살릴 수 있어요") +
           '<div class="backup-btns">' +
             '<button type="button" class="btn btn-soft" data-action="export-json">' + icon("download", 16) + " JSON 백업 내보내기</button>" +
             '<button type="button" class="btn btn-outline" data-action="import-json">' + icon("upload", 16) + " JSON 백업 가져오기</button>" +
-            '<button type="button" class="btn btn-dark" data-action="export-html">' + icon("file", 16) + " HTML 파일 저장</button>" +
           "</div>" +
-          '<p class="form-note" style="margin-top:0.8rem">가져오기를 하면 지금 목록이 백업 내용으로 바뀌어요. HTML 파일은 재료 데이터 없이 빈 냉장고로 저장돼요.</p>' +
+          '<p class="form-note" style="margin-top:0.8rem">가져오기를 하면 지금 목록이 백업 내용으로 바뀌어요' + (typeof window.__fridgeSync === "function" ? " (가족 모두의 목록이 바뀌어요)" : "") + ".</p>" +
         "</section>";
       }
 
@@ -1752,8 +1784,27 @@
         }
       });
 
-      loadDb();
-      render();
+      /* ================= bridge for js/family.js ================= */
+      function renderKeepFocus() {
+        var active = document.activeElement;
+        var keep = active && active.id && document.getElementById("root").contains(active)
+          ? { id: active.id, value: active.value, start: active.selectionStart, end: active.selectionEnd } : null;
+        render();
+        if (!keep) return;
+        var again = document.getElementById(keep.id);
+        if (!again) return;
+        if (typeof keep.value === "string") again.value = keep.value;
+        again.focus();
+        try { again.setSelectionRange(keep.start, keep.end); } catch (e) { /* not a text field */ }
+      }
+      window.fridgeApp = {
+        startLocal: function () { loadDb(); render(); },
+        setData: function (ingredients, shopping) { db = { ingredients: ingredients, shopping: shopping }; },
+        clearData: function () { db = { ingredients: [], shopping: [] }; ui.menus = null; ui.selected = {}; ui.tidyMode = false; },
+        render: renderKeepFocus,
+        openSheet: openSheet, closeSheet: closeSheet, showToast: showToast, esc: esc, icon: icon
+      };
     </script>
+    <script type="module" src="js/family.js"></script>
   </body>
 </html>
