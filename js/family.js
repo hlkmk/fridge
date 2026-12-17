@@ -1,10 +1,15 @@
 // 우리집냉장고: 구글 로그인 + 가족(우리집) 공유 + Firestore 실시간 저장
+// - 보기 링크(?view=우리집ID)를 아는 사람은 로그인 없이 볼 수 있어요 (보기 전용).
+// - 넣고 고치고 지우기는 로그인한 우리집 구성원만 할 수 있어요.
 import { firebaseConfig } from "./firebase-config.js";
 
 const SDK = "https://www.gstatic.com/firebasejs/13.5.1/";
 const ITEM_COLLECTIONS = ["ingredients", "shopping"];
 const META_KEYS = ["addedBy", "addedByName", "updatedBy", "updatedByName", "updatedAt"];
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+// 보기 전용일 때도 누를 수 있는 버튼 (화면 이동, 필터, 메뉴 추천, 백업 받기)
+const VIEW_ALLOWED = ["goto-tab", "goto-expiry", "goto-shopping", "open-storage", "filter-category", "filter-storage",
+  "suggest-menus", "close-sheet", "export-json"];
 
 const app = window.fridgeApp;
 const esc = app.esc;
@@ -15,7 +20,8 @@ let fb = null;          // firebase modules
 let auth = null;
 let fs = null;          // firestore instance
 let me = null;          // { uid, name, photo }
-let household = null;   // { id, name, members, memberNames, inviteCode }
+let household = null;   // { id, name, members, memberNames, publicView }
+let mode = "member";    // "member": 구성원(고치기 가능), "view": 보기 전용
 let unsubs = [];
 let lists = { ingredients: [], shopping: [] };
 let loaded = { ingredients: false, shopping: false };
@@ -23,7 +29,9 @@ let remote = { ingredients: new Map(), shopping: new Map() }; // id -> { json, m
 let gateError = "";
 let busy = false;
 
-let joinParam = (new URLSearchParams(location.search).get("join") || "").toUpperCase();
+const params = new URLSearchParams(location.search);
+let joinParam = (params.get("join") || "").toUpperCase();
+const viewParam = (params.get("view") || "").replace(/[^A-Za-z0-9]/g, "");
 
 /* ---------------- start ---------------- */
 if (!firebaseConfig || !firebaseConfig.apiKey) {
@@ -63,16 +71,18 @@ async function start() {
 
 async function onUser(user) {
   stopListening();
-  if (!user) { me = null; showLogin(); return; }
-  me = { uid: user.uid, name: user.displayName || (user.email ? user.email.split("@")[0] : "가족"), photo: user.photoURL || "" };
+  me = user ? { uid: user.uid, name: user.displayName || (user.email ? user.email.split("@")[0] : "가족"), photo: user.photoURL || "" } : null;
+  if (viewParam && !joinParam) {
+    if (me && (await isMember(viewParam))) enterHousehold(viewParam, "member");
+    else enterHousehold(viewParam, "view");
+    return;
+  }
+  if (!me) { showLogin(); return; }
   showGate(`<div class="card"><p class="s" style="text-align:center">우리집 찾는 중…</p></div>`);
   try {
     const userSnap = await fb.getDoc(fb.doc(fs, "users", me.uid));
     const hid = userSnap.exists() ? userSnap.data().householdId : null;
-    if (hid && !joinParam) {
-      const ok = await canRead(hid);
-      if (ok) { enterHousehold(hid); return; }
-    }
+    if (hid && !joinParam && (await isMember(hid))) { enterHousehold(hid, "member"); return; }
     showSetup();
   } catch (err) {
     console.error(err);
@@ -81,15 +91,19 @@ async function onUser(user) {
   }
 }
 
-async function canRead(hid) {
-  try { return (await fb.getDoc(fb.doc(fs, "households", hid))).exists(); }
-  catch (e) { return false; }
+async function isMember(hid) {
+  if (!me) return false;
+  try {
+    const snap = await fb.getDoc(fb.doc(fs, "households", hid));
+    return snap.exists() && (snap.data().members || []).indexOf(me.uid) !== -1;
+  } catch (e) { return false; }
 }
 
 /* ---------------- screens ---------------- */
 function showGate(inner) {
   window.__fridgeSync = null;
   window.fridgeFamilyBar = null;
+  document.body.classList.remove("view-only");
   app.clearData();
   app.closeSheet();
   rootEl().innerHTML = `<main class="gate anim-pop">${inner}</main>`;
@@ -136,6 +150,15 @@ function showSetup() {
 
 function familyBar() {
   if (!household) return "";
+  if (mode === "view") {
+    return `<div class="fam-bar view">
+      <span class="home">${icon("fridge", 16)} ${esc(household.name)}</span>
+      <span class="members"><span class="member">보기 전용</span></span>
+      ${me
+        ? `<button type="button" class="btn btn-soft btn-sm" data-fam-action="to-setup">초대 코드 넣고 같이 쓰기</button>`
+        : `<button type="button" class="btn btn-accent btn-sm" data-fam-action="login">로그인하고 고치기</button>`}
+    </div>`;
+  }
   const members = (household.members || []).map((uid) => {
     const name = (household.memberNames || {})[uid] || "가족";
     return `<span class="member${uid === me.uid ? " me" : ""}">${esc(name)}</span>`;
@@ -148,19 +171,39 @@ function familyBar() {
     </div>`;
 }
 
-function inviteLink() {
-  return `${location.origin}${location.pathname}?join=${household.inviteCode}`;
-}
+let inviteCode = "";
+const appUrl = () => `${location.origin}${location.pathname}`;
+const inviteLink = () => `${appUrl()}?join=${inviteCode}`;
+const viewLink = () => `${appUrl()}?view=${household.id}`;
 
-function openInvite() {
-  app.openSheet("가족 초대하기", `
-    <p class="form-note">가족에게 이 코드나 링크를 보내 주세요. 구글로 로그인한 뒤 코드를 넣으면 같은 냉장고를 함께 써요.</p>
-    <p class="invite-code">${esc(household.inviteCode)}</p>
+async function openInvite() {
+  if (!inviteCode) {
+    const snap = await fb.getDoc(fb.doc(fs, "households", household.id, "private", "invite")).catch(() => null);
+    inviteCode = snap && snap.exists() ? snap.data().code : "";
+  }
+  const on = household.publicView === true;
+  app.openSheet("가족과 나누기", `
+    <h3 class="font-display">같이 고칠 가족 초대</h3>
+    <p class="form-note">구글로 로그인한 뒤 이 코드를 넣으면 재료를 넣고 고칠 수 있어요. 함께 쓸 가족에게만 보내 주세요.</p>
+    <p class="invite-code">${esc(inviteCode || "…")}</p>
     <div class="backup-btns">
-      <button type="button" class="btn btn-accent" data-fam-action="share-link">링크 보내기</button>
+      <button type="button" class="btn btn-accent" data-fam-action="share-invite">초대 링크 보내기</button>
       <button type="button" class="btn btn-soft" data-fam-action="copy-code">코드 복사</button>
     </div>
-    <p class="form-note" style="margin-top:0.8rem;word-break:break-all">${esc(inviteLink())}</p>`);
+    <h3 class="font-display" style="margin-top:1.4rem">보기 링크</h3>
+    <p class="form-note">${on
+      ? "이 링크가 있으면 로그인 없이 냉장고를 볼 수 있어요. 고치기는 안 돼요."
+      : "보기 링크가 꺼져 있어요. 지금은 구성원만 볼 수 있어요."}</p>
+    ${on ? `<p class="form-note" style="margin-top:0.5rem;word-break:break-all">${esc(viewLink())}</p>` : ""}
+    <div class="backup-btns">
+      ${on ? `<button type="button" class="btn btn-accent" data-fam-action="share-view">보기 링크 보내기</button>` : ""}
+      <button type="button" class="btn btn-outline" data-fam-action="toggle-view">${on ? "보기 링크 끄기" : "보기 링크 켜기"}</button>
+    </div>`);
+}
+
+async function shareOrCopy(title, text, link, doneMsg) {
+  if (navigator.share) { navigator.share({ title, text, url: link }).catch(() => {}); return; }
+  copyText(link, doneMsg);
 }
 
 /* ---------------- household ---------------- */
@@ -174,8 +217,9 @@ async function createHousehold(name) {
   const code = makeCode();
   await fb.setDoc(ref, {
     name: name.slice(0, 30), ownerUid: me.uid, members: [me.uid],
-    memberNames: { [me.uid]: me.name }, inviteCode: code, createdAt: new Date().toISOString()
+    memberNames: { [me.uid]: me.name }, publicView: true, createdAt: new Date().toISOString()
   });
+  await fb.setDoc(fb.doc(fs, "households", ref.id, "private", "invite"), { code });
   await fb.setDoc(fb.doc(fs, "invites", code), { householdId: ref.id, createdBy: me.uid });
   await fb.setDoc(fb.doc(fs, "users", me.uid), { householdId: ref.id });
   return ref.id;
@@ -186,20 +230,25 @@ async function joinHousehold(rawCode) {
   const inv = await fb.getDoc(fb.doc(fs, "invites", code)).catch(() => null);
   if (!inv || !inv.exists()) throw new Error("초대 코드를 찾을 수 없어요. 다시 확인해 주세요.");
   const hid = inv.data().householdId;
-  if (!(await canRead(hid))) {
+  // 규칙이 users 문서의 joinCode로 초대 코드를 확인해요 (코드는 우리집 문서에 남지 않아요)
+  await fb.setDoc(fb.doc(fs, "users", me.uid), { householdId: hid, joinCode: code });
+  if (!(await isMember(hid))) {
     await fb.updateDoc(fb.doc(fs, "households", hid), {
       members: fb.arrayUnion(me.uid),
-      [`memberNames.${me.uid}`]: me.name,
-      joinCode: code
+      [`memberNames.${me.uid}`]: me.name
     });
   }
-  await fb.setDoc(fb.doc(fs, "users", me.uid), { householdId: hid });
   return hid;
 }
 
-function enterHousehold(hid) {
+function enterHousehold(hid, nextMode) {
   stopListening();
-  if (joinParam) { joinParam = ""; history.replaceState(null, "", location.pathname); }
+  mode = nextMode || "member";
+  inviteCode = "";
+  if (mode === "member" && (joinParam || viewParam)) {
+    joinParam = "";
+    history.replaceState(null, "", location.pathname);
+  }
   household = null;
   lists = { ingredients: [], shopping: [] };
   loaded = { ingredients: false, shopping: false };
@@ -209,6 +258,7 @@ function enterHousehold(hid) {
   const onLost = (err) => {
     console.error(err);
     stopListening();
+    if (mode === "view") { showViewBlocked(); return; }
     gateError = "이 우리집에 더 이상 들어갈 수 없어요.";
     showSetup();
   };
@@ -235,12 +285,29 @@ function enterHousehold(hid) {
   });
 }
 
+function showViewBlocked() {
+  showGate(`<section class="card">
+      <h1 class="font-display">이 링크로는 볼 수 없어요</h1>
+      <p class="s">링크가 잘못됐거나, 가족이 보기 링크를 꺼 두었어요. 우리집 구성원이라면 로그인해 주세요.</p>
+      ${me ? `<button type="button" class="btn btn-soft" data-fam-action="to-setup">내 우리집으로 가기</button>`
+           : `<button type="button" class="btn btn-accent" data-fam-action="login">구글로 로그인</button>`}
+    </section>`);
+}
+
+function viewOnlySync() {
+  // 보기 전용: 바뀐 내용을 되돌리고 안내만 해요
+  app.setData(lists.ingredients.map((i) => ({ ...i })), lists.shopping.map((i) => ({ ...i })));
+  app.showToast(me ? "고치려면 초대 코드로 우리집에 들어와 주세요" : "고치려면 로그인해 주세요");
+}
+
 function paint() {
   if (!household || !loaded.ingredients || !loaded.shopping) return;
   const first = typeof window.__fridgeSync !== "function";
-  window.__fridgeSync = syncToCloud;
+  window.__fridgeSync = mode === "view" ? viewOnlySync : syncToCloud;
+  document.body.classList.toggle("view-only", mode === "view");
   window.fridgeFamilyBar = familyBar;
-  app.setData(lists.ingredients, lists.shopping);
+  app.setData(mode === "view" ? lists.ingredients.map((i) => ({ ...i })) : lists.ingredients,
+    mode === "view" ? lists.shopping.map((i) => ({ ...i })) : lists.shopping);
   if (first) rootEl().innerHTML = "";
   app.render();
 }
@@ -260,7 +327,7 @@ function normalized(item) {
 }
 
 function syncToCloud(localDb) {
-  if (!household) return;
+  if (!household || mode !== "member" || !me) return;
   const writes = [];
   const now = new Date().toISOString();
   ITEM_COLLECTIONS.forEach((col) => {
@@ -325,6 +392,22 @@ async function copyText(text, done) {
   catch (e) { app.showToast("복사하지 못했어요. 길게 눌러 직접 복사해 주세요."); }
 }
 
+// 보기 전용이면 고치는 버튼은 앱보다 먼저 가로채요
+document.addEventListener("click", (event) => {
+  if (mode !== "view" || !household) return;
+  const el = event.target.closest ? event.target.closest("[data-action]") : null;
+  if (!el || VIEW_ALLOWED.indexOf(el.getAttribute("data-action")) !== -1) return;
+  event.stopPropagation();
+  event.preventDefault();
+  app.showToast(me ? "고치려면 초대 코드로 우리집에 들어와 주세요" : "고치려면 로그인해 주세요");
+}, true);
+document.addEventListener("submit", (event) => {
+  if (mode !== "view" || !household || event.target.closest("[data-fam-form]")) return;
+  event.stopPropagation();
+  event.preventDefault();
+  app.showToast(me ? "고치려면 초대 코드로 우리집에 들어와 주세요" : "고치려면 로그인해 주세요");
+}, true);
+
 document.addEventListener("click", (event) => {
   const el = event.target.closest ? event.target.closest("[data-fam-action]") : null;
   if (!el || !fb) return;
@@ -332,12 +415,17 @@ document.addEventListener("click", (event) => {
   if (action === "login") login();
   else if (action === "logout") { stopListening(); household = null; fb.signOut(auth); }
   else if (action === "invite" && household) openInvite();
-  else if (action === "copy-code" && household) copyText(household.inviteCode, "초대 코드를 복사했어요");
-  else if (action === "share-link" && household) {
-    const link = inviteLink();
-    if (navigator.share) {
-      navigator.share({ title: "우리집 냉장고 초대", text: `${household.name}에 초대해요. 코드: ${household.inviteCode}`, url: link }).catch(() => {});
-    } else copyText(link, "초대 링크를 복사했어요");
+  else if (action === "to-setup" && me) { stopListening(); household = null; showSetup(); }
+  else if (action === "copy-code" && inviteCode) copyText(inviteCode, "초대 코드를 복사했어요");
+  else if (action === "share-invite" && inviteCode) {
+    shareOrCopy("우리집 냉장고 초대", `${household.name}에 초대해요. 코드: ${inviteCode}`, inviteLink(), "초대 링크를 복사했어요");
+  } else if (action === "share-view" && household) {
+    shareOrCopy("우리집 냉장고 보기", `${household.name} 냉장고를 볼 수 있는 링크예요.`, viewLink(), "보기 링크를 복사했어요");
+  } else if (action === "toggle-view" && household && mode === "member") {
+    const next = household.publicView !== true;
+    fb.updateDoc(fb.doc(fs, "households", household.id), { publicView: next })
+      .then(() => { household.publicView = next; openInvite(); app.showToast(next ? "보기 링크를 켰어요" : "보기 링크를 껐어요"); })
+      .catch(() => app.showToast("바꾸지 못했어요. 다시 시도해 주세요."));
   }
 });
 

@@ -374,6 +374,14 @@
       }
       .gate .btn { width: 100%; margin-top: 0.75rem; justify-content: center; }
       .gate .err { color: var(--red); font-size: 0.85rem; font-weight: 700; margin-top: 0.5rem; }
+      /* 보기 전용: 고치는 버튼 숨기기 (눌러도 js/family.js가 막아요) */
+      .view-only .fab, .view-only .hero-btns, .view-only .qty-ctl button, .view-only .ing-actions,
+      .view-only main .icon-btn, .view-only #quick-shopping-form, .view-only #quick-shopping-form + .form-note,
+      .view-only [data-action="import-json"], .view-only [data-action="add-shopping"], .view-only [data-action="open-bulk"],
+      .view-only [data-action="enter-tidy"], .view-only .move-btn, .view-only [data-action="clear-done"],
+      .view-only [data-action="open-move-all"], .view-only [data-action="preset"], .view-only .backup-btns + .form-note { display: none !important; }
+      .view-only .check { pointer-events: none; }
+      .fam-bar.view { border-style: dashed; }
       .invite-code { font-family: ui-monospace, Menlo, monospace; font-size: 1.9rem; font-weight: 900; letter-spacing: 0.18em; text-align: center; padding: 0.9rem; border-radius: 16px; background: var(--bg-soft); color: var(--accent-deep); margin-top: 0.5rem; }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     </style>
