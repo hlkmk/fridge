@@ -15,7 +15,17 @@
     <title>우리집 냉장고</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <!-- 글꼴은 화면을 막지 않게 나중에 불러와요 -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <!-- 앱 코드와 Firebase를 처음부터 함께 내려받아요 -->
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+    <link rel="modulepreload" href="js/family.js" />
+    <link rel="modulepreload" href="js/firebase-config.js" />
+    <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js" />
+    <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js" />
+    <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js" />
+    <link rel="preload" as="image" href="img/tiger-fridge.webp" />
     <style>
       :root {
         color-scheme: light dark;
@@ -778,7 +788,7 @@
 
       /* ================= hero art (inline SVG) ================= */
       function heroArt() {
-        return '<img class="hero-art" src="img/tiger-fridge.webp" alt="바구니를 든 분홍 호랑이가 냉장고 문을 여는 그림" />';
+        return '<img class="hero-art" src="img/tiger-fridge.webp" width="1280" height="853" decoding="async" alt="바구니를 든 분홍 호랑이가 냉장고 문을 여는 그림" />';
       }
 
       /* ================= rendering ================= */

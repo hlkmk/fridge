@@ -74,11 +74,45 @@ async function installApp() {
       </ol>`);
 }
 
+/* ---------------- 빠른 시작: 마지막으로 본 화면을 기억해 두었다가 바로 보여줘요 ---------------- */
+const CACHE_KEY = "woorijip-fridge-cache-v1";
+let previewing = false;
+function readCache() {
+  try { return JSON.parse(localStorage.getItem(CACHE_KEY) || "null"); } catch (e) { return null; }
+}
+function writeCache() {
+  if (mode !== "member" || !me || !household) return;
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({
+      uid: me.uid, name: me.name, household, lists: { ingredients: lists.ingredients, shopping: lists.shopping, wishes: lists.wishes }
+    }));
+  } catch (e) { /* 저장 공간이 없으면 넘어가요 */ }
+}
+function clearCache() { try { localStorage.removeItem(CACHE_KEY); } catch (e) { /* ignore */ } }
+function showCachedPreview() {
+  const cache = readCache();
+  if (!cache || !cache.household || viewParam || joinParam) return;
+  previewing = true;
+  me = { uid: cache.uid, name: cache.name, photo: "" };
+  household = cache.household;
+  mode = "member";
+  lists = { ingredients: cache.lists.ingredients || [], shopping: cache.lists.shopping || [], wishes: cache.lists.wishes || [] };
+  window.__fridgeSync = () => {
+    app.setData(...ITEM_COLLECTIONS.map((c) => lists[c].map((i) => ({ ...i }))));
+    app.showToast("연결하는 중이에요. 잠시 뒤 다시 눌러 주세요");
+  };
+  window.fridgeFamilyBar = familyBar;
+  app.setData(...ITEM_COLLECTIONS.map((c) => lists[c].map((i) => ({ ...i }))));
+  rootEl().innerHTML = "";
+  app.render();
+}
+
 /* ---------------- start ---------------- */
 if (!firebaseConfig || !firebaseConfig.apiKey) {
   app.startLocal();
   app.showToast("Firebase 설정 전이라 이 브라우저에만 저장돼요");
 } else {
+  showCachedPreview();
   start().catch((err) => {
     console.error(err);
     showGate(`<div class="card"><h1 class="font-display">앱을 불러오지 못했어요</h1>
@@ -95,7 +129,14 @@ async function start() {
   fb = { ...appMod, ...authMod, ...fsMod };
   const fbApp = fb.initializeApp(firebaseConfig);
   auth = fb.getAuth(fbApp);
-  fs = fb.initializeFirestore(fbApp, { ignoreUndefinedProperties: true });
+  try {
+    fs = fb.initializeFirestore(fbApp, {
+      ignoreUndefinedProperties: true,
+      localCache: fb.persistentLocalCache({ tabManager: fb.persistentMultipleTabManager() })
+    });
+  } catch (e) {
+    fs = fb.initializeFirestore(fbApp, { ignoreUndefinedProperties: true });
+  }
 
   // 개발용: http://localhost:5000/?emulator=1 로 열면 로컬 에뮬레이터에 연결
   if (["localhost", "127.0.0.1"].includes(location.hostname) && new URLSearchParams(location.search).has("emulator")) {
@@ -118,7 +159,13 @@ async function onUser(user) {
     else enterHousehold(viewParam, "view");
     return;
   }
-  if (!me) { showLogin(); return; }
+  if (!me) { previewing = false; clearCache(); showLogin(); return; }
+  const cache = readCache();
+  if (!joinParam && cache && cache.uid === me.uid && cache.household && cache.household.id) {
+    // 지난번 우리집으로 바로 들어가요 (못 들어가면 아래 onLost가 처리)
+    enterHousehold(cache.household.id, "member");
+    return;
+  }
   showGate(`<div class="card"><p class="s" style="text-align:center">우리집 찾는 중…</p></div>`);
   try {
     const userSnap = await fb.getDoc(fb.doc(fs, "users", me.uid));
@@ -294,15 +341,19 @@ function enterHousehold(hid, nextMode) {
     joinParam = "";
     history.replaceState(null, "", location.pathname);
   }
-  household = null;
-  lists = { ingredients: [], shopping: [], wishes: [] };
+  if (!previewing) {
+    household = null;
+    lists = { ingredients: [], shopping: [], wishes: [] };
+  }
   loaded = { ingredients: false, shopping: false, wishes: false };
   remote = { ingredients: new Map(), shopping: new Map(), wishes: new Map() };
-  showGate(`<div class="card"><p class="s" style="text-align:center">냉장고 문 여는 중…</p></div>`);
+  if (!previewing) showGate(`<div class="card"><p class="s" style="text-align:center">냉장고 문 여는 중…</p></div>`);
 
   const onLost = (err) => {
     console.error(err);
     stopListening();
+    previewing = false;
+    clearCache();
     if (mode === "view") { showViewBlocked(); return; }
     gateError = "이 우리집에 더 이상 들어갈 수 없어요.";
     showSetup();
@@ -352,14 +403,16 @@ function viewOnlySync() {
 
 function paint() {
   if (!household || ITEM_COLLECTIONS.some((c) => !loaded[c])) return;
-  const first = typeof window.__fridgeSync !== "function";
+  const first = typeof window.__fridgeSync !== "function" || previewing;
+  previewing = false;
   window.__fridgeSync = mode === "view" ? viewOnlySync : syncToCloud;
   document.body.classList.toggle("view-only", mode === "view");
   window.fridgeFamilyBar = familyBar;
   const copy = (col) => (mode === "view" ? lists[col].map((i) => ({ ...i })) : lists[col]);
   app.setData(copy("ingredients"), copy("shopping"), copy("wishes"));
-  if (first) rootEl().innerHTML = "";
+  if (first && !document.querySelector("#root .fam-bar")) rootEl().innerHTML = "";
   app.render();
+  writeCache();
 }
 
 function stopListening() {
@@ -465,7 +518,7 @@ document.addEventListener("click", (event) => {
   if (action === "install") { installApp(); return; }
   if (!fb) return;
   if (action === "login") login();
-  else if (action === "logout") { stopListening(); household = null; fb.signOut(auth); }
+  else if (action === "logout") { stopListening(); household = null; clearCache(); fb.signOut(auth); }
   else if (action === "invite" && household) openInvite();
   else if (action === "to-setup" && me) { stopListening(); household = null; showSetup(); }
   else if (action === "copy-code" && inviteCode) copyText(inviteCode, "초대 코드를 복사했어요");
