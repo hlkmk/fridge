@@ -15,7 +15,17 @@
     <title>우리집 냉장고</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <!-- 글꼴은 화면을 막지 않게 나중에 불러와요 -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <!-- 앱 코드와 Firebase를 처음부터 함께 내려받아요 -->
+    <link rel="preconnect" href="https://www.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+    <link rel="modulepreload" href="js/family.js" />
+    <link rel="modulepreload" href="js/firebase-config.js" />
+    <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js" />
+    <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js" />
+    <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js" />
+    <link rel="preload" as="image" href="img/tiger-fridge.webp" />
     <style>
       :root {
         color-scheme: light dark;
@@ -416,7 +426,10 @@
       .install-steps { margin: 0.6rem 0 0; padding-left: 1.2rem; list-style: decimal; display: grid; gap: 0.45rem; font-size: 0.9rem; line-height: 1.5; }
       .invite-code { font-family: ui-monospace, Menlo, monospace; font-size: 1.9rem; font-weight: 900; letter-spacing: 0.18em; text-align: center; padding: 0.9rem; border-radius: 16px; background: var(--bg-soft); color: var(--accent-deep); margin-top: 0.5rem; }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    </style>
+      /* 앱(홈 화면)으로 열면 바로가기 버튼 숨기기 */
+  html.is-app .install-btn{display:none !important}
+  @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui){ .install-btn{display:none !important} }
+</style>
   </head>
   <body>
     <div id="root"><p style="padding:4rem 1rem;text-align:center;font-size:0.875rem;color:#7d8079">냉장고 문 여는 중…</p></div>
@@ -778,7 +791,7 @@
 
       /* ================= hero art (inline SVG) ================= */
       function heroArt() {
-        return '<img class="hero-art" src="img/tiger-fridge.webp" alt="바구니를 든 분홍 호랑이가 냉장고 문을 여는 그림" />';
+        return '<img class="hero-art" src="img/tiger-fridge.webp" width="1280" height="853" decoding="async" alt="바구니를 든 분홍 호랑이가 냉장고 문을 여는 그림" />';
       }
 
       /* ================= rendering ================= */
