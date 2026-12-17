@@ -117,7 +117,8 @@ function errorHtml() {
 
 function showLogin() {
   showGate(`
-    <section class="card">
+    <section class="card" style="overflow:hidden">
+      <img class="gate-art" src="img/tiger-fridge.webp" alt="바구니를 든 분홍 호랑이가 냉장고 문을 여는 그림" />
       <p class="hero-badge">${icon("heart", 13)} 우리집 냉장고</p>
       <h1 class="font-display" style="margin-top:0.7rem">가족이 함께 쓰는<br/>냉장고 노트</h1>
       <p class="s">구글 계정으로 로그인하면 가족과 재료·유통기한·장보기 목록을 실시간으로 함께 볼 수 있어요. 누가 넣었는지도 남아요.</p>

@@ -354,6 +354,21 @@
       .backup-btns { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.9rem; }
       .backup-btns .btn { flex: 1 1 10rem; }
       .footer-note { margin-top: 2.25rem; text-align: center; font-size: 0.75rem; color: var(--dim); line-height: 1.6; }
+      /* hero: 호랑이 그림 */
+      .hero { background: #fae8de; }
+      .hero .hero-art {
+        position: absolute; top: 0; right: 0; bottom: 0; left: auto; width: auto; height: 100%; max-width: 78%;
+        object-fit: cover; object-position: 70% center; z-index: 0;
+        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18%); mask-image: linear-gradient(to right, transparent 0, #000 18%);
+      }
+      @media (min-width: 640px) { .hero { min-height: 340px; } }
+      .hero h1 { color: #472b35; }
+      @media (max-width: 639px) {
+        .hero { flex-direction: column; align-items: stretch; min-height: 0; }
+        .hero .hero-art { position: relative; inset: auto; width: 100%; max-width: none; height: 220px; object-position: 72% center; -webkit-mask-image: none; mask-image: none; }
+        .hero-text { max-width: 100%; padding: 0.9rem 1.1rem 2.6rem; }
+      }
+      .gate-art { display: block; width: calc(100% + 2.5rem); margin: -1.4rem -1.25rem 1rem; height: 200px; object-fit: cover; object-position: 72% center; border-radius: 28px 28px 0 0; }
       /* family: login, household, members */
       .by-line { display: inline-flex !important; align-items: center; gap: 0.25rem; color: var(--accent-deep) !important; font-weight: 700; }
       .fam-bar {
@@ -722,35 +737,7 @@
 
       /* ================= hero art (inline SVG) ================= */
       function heroArt() {
-        return '<svg class="hero-art" viewBox="0 0 320 330" role="img" aria-label="재료로 가득한 분홍 냉장고 그림">' +
-          '<ellipse cx="185" cy="316" rx="105" ry="12" fill="#f6c9d8" opacity="0.7"/>' +
-          '<rect x="105" y="18" width="165" height="292" rx="30" fill="#ffb9d0"/>' +
-          '<rect x="105" y="18" width="165" height="292" rx="30" fill="none" stroke="#f45b8c" stroke-width="4"/>' +
-          '<rect x="105" y="118" width="165" height="5" fill="#f45b8c" opacity="0.55"/>' +
-          '<rect x="122" y="52" width="9" height="42" rx="4.5" fill="#fff"/>' +
-          '<rect x="122" y="140" width="9" height="56" rx="4.5" fill="#fff"/>' +
-          '<circle cx="175" cy="66" r="7" fill="#472b35"/><circle cx="215" cy="66" r="7" fill="#472b35"/>' +
-          '<circle cx="177.5" cy="63.5" r="2.4" fill="#fff"/><circle cx="217.5" cy="63.5" r="2.4" fill="#fff"/>' +
-          '<path d="M182 84q13 12 26 0" fill="none" stroke="#472b35" stroke-width="4.5" stroke-linecap="round"/>' +
-          '<ellipse cx="152" cy="84" rx="11" ry="7" fill="#ff8fb5" opacity="0.85"/>' +
-          '<ellipse cx="238" cy="84" rx="11" ry="7" fill="#ff8fb5" opacity="0.85"/>' +
-          '<path d="M160 34q6-14 20-16" fill="none" stroke="#2fae8f" stroke-width="5" stroke-linecap="round"/>' +
-          '<ellipse cx="196" cy="22" rx="13" ry="7" fill="#57c79b" transform="rotate(-24 196 22)"/>' +
-          '<rect x="150" y="160" width="92" height="10" rx="5" fill="#fff" opacity="0.75"/>' +
-          '<rect x="150" y="222" width="92" height="10" rx="5" fill="#fff" opacity="0.75"/>' +
-          '<circle cx="168" cy="146" r="13" fill="#ff5b6a"/><path d="M168 133q3-8 10-9" stroke="#2fae8f" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
-          '<rect x="192" y="128" width="20" height="32" rx="5" fill="#fff"/><rect x="192" y="128" width="20" height="9" rx="4" fill="#7cc0f2"/>' +
-          '<circle cx="230" cy="148" r="12" fill="#ffb04d"/>' +
-          '<ellipse cx="166" cy="208" rx="15" ry="11" fill="#57c79b"/><ellipse cx="166" cy="200" rx="10" ry="8" fill="#7ed3ac"/>' +
-          '<rect x="196" y="192" width="17" height="30" rx="5" fill="#ffe3ec"/><rect x="196" y="192" width="17" height="8" rx="4" fill="#f45b8c"/>' +
-          '<circle cx="231" cy="210" r="11" fill="#ffd93d"/>' +
-          '<rect x="158" y="252" width="34" height="40" rx="8" fill="#fff" opacity="0.9"/><path d="M166 266h18M166 276h18" stroke="#f6d7e0" stroke-width="4" stroke-linecap="round"/>' +
-          '<circle cx="222" cy="272" r="17" fill="#ff8fb5"/><path d="M222 255q2-9 11-11" stroke="#2fae8f" stroke-width="4" fill="none" stroke-linecap="round"/>' +
-          '<path class="anim-float" d="M66 70l4.5 12L82 86l-11.5 4L66 102l-4.5-12L50 86l11.5-4Z" fill="#f45b8c" opacity="0.75"/>' +
-          '<path d="M286 44l3.5 9.5L299 57l-9.5 3.5L286 70l-3.5-9.5L273 57l9.5-3.5Z" fill="#ffb04d" opacity="0.9"/>' +
-          '<circle cx="52" cy="160" r="7" fill="#7cc0f2" opacity="0.8"/><circle cx="292" cy="150" r="6" fill="#57c79b" opacity="0.8"/>' +
-          '<path d="M40 236q10-16 26-12" stroke="#ff8fb5" stroke-width="5" fill="none" stroke-linecap="round"/>' +
-          "</svg>";
+        return '<img class="hero-art" src="img/tiger-fridge.webp" alt="바구니를 든 분홍 호랑이가 냉장고 문을 여는 그림" />';
       }
 
       /* ================= rendering ================= */
