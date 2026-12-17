@@ -33,6 +33,47 @@ const params = new URLSearchParams(location.search);
 let joinParam = (params.get("join") || "").toUpperCase();
 const viewParam = (params.get("view") || "").replace(/[^A-Za-z0-9]/g, "");
 
+/* ---------------- 홈 화면에 추가 (앱처럼 설치) ---------------- */
+let installPrompt = null;
+const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installPrompt = event;
+});
+window.addEventListener("appinstalled", () => {
+  installPrompt = null;
+  app.showToast("홈 화면에 우리집 냉장고를 추가했어요");
+  refreshInstallButtons();
+});
+function installButton(extraClass) {
+  if (isStandalone()) return "";
+  return `<button type="button" class="btn btn-soft btn-sm install-btn ${extraClass || ""}" data-fam-action="install">${icon("download", 14)} 홈 화면에 추가</button>`;
+}
+function refreshInstallButtons() {
+  if (isStandalone()) document.querySelectorAll(".install-btn").forEach((b) => b.remove());
+}
+async function installApp() {
+  if (installPrompt) {
+    const prompt = installPrompt;
+    installPrompt = null;
+    prompt.prompt();
+    try { await prompt.userChoice; } catch (e) { /* ignore */ }
+    return;
+  }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  app.openSheet("홈 화면에 추가하기", ios
+    ? `<ol class="install-steps">
+        <li>사파리 아래쪽 <strong>공유 버튼</strong>(네모에 위쪽 화살표)을 눌러요.</li>
+        <li><strong>홈 화면에 추가</strong>를 눌러요.</li>
+        <li>오른쪽 위 <strong>추가</strong>를 누르면 끝이에요.</li>
+      </ol>`
+    : `<ol class="install-steps">
+        <li>크롬 오른쪽 위 <strong>⋮</strong> 메뉴를 눌러요.</li>
+        <li><strong>홈 화면에 추가</strong> 또는 <strong>앱 설치</strong>를 눌러요.</li>
+        <li><strong>추가</strong>(또는 <strong>설치</strong>)를 누르면 호랑이 아이콘이 생겨요.</li>
+      </ol>`);
+}
+
 /* ---------------- start ---------------- */
 if (!firebaseConfig || !firebaseConfig.apiKey) {
   app.startLocal();
@@ -124,6 +165,7 @@ function showLogin() {
       <p class="s">구글 계정으로 로그인하면 가족과 재료·유통기한·장보기 목록을 실시간으로 함께 볼 수 있어요. 누가 넣었는지도 남아요.</p>
       ${joinParam ? `<p class="s" style="color:var(--accent-deep);font-weight:700">초대 코드 ${esc(joinParam)}로 들어가려면 먼저 로그인해 주세요.</p>` : ""}
       <button type="button" class="btn btn-accent" data-fam-action="login">구글로 로그인</button>
+      ${installButton()}
       ${errorHtml()}
     </section>`);
 }
@@ -158,6 +200,7 @@ function familyBar() {
       ${me
         ? `<button type="button" class="btn btn-soft btn-sm" data-fam-action="to-setup">초대 코드 넣고 같이 쓰기</button>`
         : `<button type="button" class="btn btn-accent btn-sm" data-fam-action="login">로그인하고 고치기</button>`}
+      ${installButton()}
     </div>`;
   }
   const members = (household.members || []).map((uid) => {
@@ -168,6 +211,7 @@ function familyBar() {
       <span class="home">${icon("fridge", 16)} ${esc(household.name)}</span>
       <span class="members" aria-label="가족 구성원">${members}</span>
       <button type="button" class="btn btn-soft btn-sm" data-fam-action="invite">가족 초대</button>
+      ${installButton()}
       <button type="button" class="text-btn" data-fam-action="logout">로그아웃</button>
     </div>`;
 }
@@ -416,8 +460,10 @@ document.addEventListener("submit", (event) => {
 
 document.addEventListener("click", (event) => {
   const el = event.target.closest ? event.target.closest("[data-fam-action]") : null;
-  if (!el || !fb) return;
+  if (!el) return;
   const action = el.getAttribute("data-fam-action");
+  if (action === "install") { installApp(); return; }
+  if (!fb) return;
   if (action === "login") login();
   else if (action === "logout") { stopListening(); household = null; fb.signOut(auth); }
   else if (action === "invite" && household) openInvite();
